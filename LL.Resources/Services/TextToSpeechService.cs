@@ -2,7 +2,6 @@ using Google.Apis.Auth.OAuth2;
 using Google.Cloud.TextToSpeech.V1;
 using LL.Core.Constants;
 using LL.Core.Enums;
-using LL.Core.Helpers;
 using LL.Core.Interfaces.Extensions;
 using Microsoft.Extensions.Configuration;
 
@@ -34,22 +33,7 @@ public class TextToSpeechService(IConfiguration configuration) : ITextToSpeechSe
         };
 
         var response = client.SynthesizeSpeech(input, voice, config);
-        
-        string outputPath = "output.mp3";
-        
-        // Save the audio file
-        File.WriteAllBytes(outputPath, response.AudioContent.ToByteArray());
-        
-        if (File.Exists(outputPath))
-        {
-            var output = File.ReadAllBytes(outputPath);
-            
-            File.Delete(outputPath);
-            
-            return output;
-        }
-        
-        return [];
+        return response.AudioContent.ToByteArray();
     }
      
     private string GetLanguageCode(LanguageEnum lang)

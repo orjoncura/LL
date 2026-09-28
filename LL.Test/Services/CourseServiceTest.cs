@@ -15,6 +15,7 @@ public class CourseServiceTest
 {   
     private readonly ICourseService _courseService;
     private readonly ICourseRepository _courseRepository;
+    private readonly IModuleRepository _moduleRepository;
 
     public CourseServiceTest()
     { 
@@ -50,6 +51,7 @@ public class CourseServiceTest
         var serviceProvider = services.BuildServiceProvider();
         _courseService = serviceProvider.GetRequiredService<ICourseService>();
         _courseRepository = serviceProvider.GetRequiredService<ICourseRepository>();
+        _moduleRepository = serviceProvider.GetRequiredService<IModuleRepository>();
     }
     
     [Fact]
@@ -64,6 +66,11 @@ public class CourseServiceTest
         };
         
         Assert.True(await _courseService.CreateCourse(courseRequest, 1));
+
+        var created = _courseRepository.GetCoursesByUserId(1).First(c => c.Title == courseRequest.Title);
+        var modules = _moduleRepository.GetByCourseId(created.Id);
+        Assert.Contains(modules, m => m.TypeId == (int)ModuleTypeEnum.Flashcards);
+        Assert.Contains(modules, m => m.TypeId == (int)ModuleTypeEnum.Exercises);
     }
 
     [Fact]

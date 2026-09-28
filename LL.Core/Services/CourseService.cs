@@ -22,7 +22,8 @@ public class CourseService(
     IExerciseRepository exerciseRepository,
     ICourseWordRepository courseWordRepository,
     ITranscriptionService transcriptionService,
-    IAgentService agentService) : ICourseService
+    IAgentService agentService,
+    IAppMonitoringService appMonitoringService) : ICourseService
 {
     public async Task<bool> CreateCourse(CourseRequestModel courseRequest, int userId)
     {
@@ -81,8 +82,15 @@ public class CourseService(
             
             index++;
         }
+
+        bool lessonModulesCreated = sentenceGroupResults.Count == 0
+            || moduleRepository.ModuleCreated(courseId, (int)ModuleTypeEnum.Flashcards)
+            || moduleRepository.ModuleCreated(courseId, (int)ModuleTypeEnum.Exercises);
+
+        if (!lessonModulesCreated)
+            return false;
         
-        return courseRepository.MarkCourseAsCompleted(courseId);;
+        return courseRepository.MarkCourseAsCompleted(courseId);
     }
     
     private List<SentenceGroupResult> ProcessText(string plainText)
@@ -149,8 +157,8 @@ public class CourseService(
             }
         }
 
-        //Add remaining sentences if they meet minimum word count
-        if (currentSentences.Count > 0 && currentWords.Count >= 30)
+        // Keep a short lesson, and anything left after the last full group.
+        if (currentSentences.Count > 0)
         {
             results.Add(new SentenceGroupResult
             {
@@ -180,8 +188,10 @@ public class CourseService(
     }
     private async Task CreateFlashcardModule(int courseId, List<string> words, List<WordViewModel> dbWords, string moduleTitleSuffix, int sequence, int fromId, int toId, int userId)
     {
-        var formattedItems = string.Join(",", words.Where(n => dbWords.Any(w => w.Name == n) == false).ToList()
-            .Select(item =>$"{item}" ).ToList());
+        try
+        {
+        var formattedItems = string.Join(",", words.Where(n => dbWords.Any(w => w.Name == n) == false)
+            .Select(item => $"{item}").ToList());
         
         //Create the prompt and ask the agent to create a CourseWordsModel for the new words.
         //Safely extract the list of CourseWordsModel from JSON, that is returned by the agent.
@@ -223,9 +233,20 @@ public class CourseService(
         //Create a course words model for the remaining words, we will skip the keywords because they were inserted earlier.
         dbWords.Where(w => words.Contains(w.Name) && w.ImportanceRatingId != (int)ImportanceRatingEnum.High).ToList()
             .ForEach(w => courseWordRepository.Insert(w.Id, flashcardModuleId, (int)ImportanceRatingEnum.Medium, userId));
+        }
+        catch (Exception ex)
+        {
+            appMonitoringService.ExportError(ex, new Dictionary<string, object>
+            {
+                ["courseId"] = courseId,
+                ["module"] = "Flashcards" + moduleTitleSuffix
+            });
+        }
     }
     private async Task CreateExerciseModule(int courseId, List<string> sentences, string moduleTitleSufix, int sequence, CourseRequestModel courseRequest, int userId)
-    {     
+    {
+        try
+        {
         //Create a new module for the exercises.
         int exercisesModuleId = moduleRepository.Insert(courseId, "Exercises" + moduleTitleSufix, (int)ModuleTypeEnum.Exercises, sequence, false, userId); 
         
@@ -238,6 +259,15 @@ public class CourseService(
         
         if (exercises != null && exercises.Any(s => s.IsValid))
             exerciseRepository.InsertRange(exercisesModuleId, exercises.Where(e => e.IsValid).ToList(), userId);
+        }
+        catch (Exception ex)
+        {
+            appMonitoringService.ExportError(ex, new Dictionary<string, object>
+            {
+                ["courseId"] = courseId,
+                ["module"] = "Exercises" + moduleTitleSufix
+            });
+        }
     }
 }
 

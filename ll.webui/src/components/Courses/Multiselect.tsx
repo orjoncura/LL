@@ -3,6 +3,7 @@
 import React, { useState, useEffect} from 'react';
 import { WordViewModel } from '@/utils/Models/models';
 import { StreamAudio} from '@/utils/Controllers/CourseController'
+import { useToast } from '@/components/Toast/Toast';
 
 import './Multiselect.css'; 
 
@@ -14,7 +15,7 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
     const [pairs, setPairs] = useState<{ column1: string[]; column2: string[] }[]>([]);
     const [activeWord, setActiveWord] = useState<string | null>(null);
     const [selectedPairs, setSelectedPairs] = useState<{ [key: string]: string }>({});
-    const [message, setMessage] = useState<string | null>(null);
+    const { showToast, ToastContainer } = useToast();
 
     useEffect(() => {
 
@@ -88,7 +89,6 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
         let keyWordId: string = words.filter(k => k.name == word)[0].id
         StreamAudio(keyWordId)
         setActiveWord(word);
-        setMessage(null);
         } else if (column === 2 && activeWord) {
 
         const selected: WordViewModel = words.filter(w => w.name == activeWord)[0];
@@ -97,7 +97,7 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
         if (correct) {
             setSelectedPairs((prev) => ({ ...prev, [activeWord]: word }));
             setActiveWord(null);
-            setMessage('Correct match!');
+            showToast('Correct match!');
 
             if(pairs[pairIndex].column1.length == Object.keys(selectedPairs).length + 1){
 
@@ -111,7 +111,7 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
             }
             }
         } else {
-            setMessage('Incorrect match! Try again.');
+            showToast('Incorrect match! Try again.');
         }
         }
     };
@@ -120,7 +120,9 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
     const isRightMatched = (word: string) => Object.values(selectedPairs).includes(word);
 
     return (pairs[pairIndex] != null 
-        && (<div className='mainTxt keyWord-con'>
+        && (<>
+            <ToastContainer />
+            <div className='mainTxt keyWord-con'>
               <div style={{ gridColumn: 'span 2' }}>
                 <h1>Match the Words</h1>
                 <p>Select the matching pairs from the two columns below.</p>
@@ -152,10 +154,7 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
                   );
                 })}
               </div>
-              {message && (
-                <div className='keyWord-message'>
-                  {message}
-                </div>)}
-            </div>))}
+            </div>
+          </>))}
 
 export default Multiselect;

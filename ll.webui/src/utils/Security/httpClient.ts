@@ -60,33 +60,56 @@ export async function GET<T>(url: string): Promise<any> {
     }
 }
 
-export async function CreateAudio(id: string | undefined) {
-    return fetch(api + '/Course/StreamAudio?wordId=' + id, {
-        method: 'POST',
-        headers: GetHeader()
-    })
-    .then(response => {
-        if (!response.ok) {
-            // Handle non-2xx responses (e.g., 4xx, 5xx)
-            console.log(`HTTP error! status: ${response.status}`);
-        }else {
-            console.log('Data sent successfully:');
-        }
+let audioContext: AudioContext | null = null;
 
-        return response.blob(); 
-    }).then((blob) => {
-        const blobUrl = URL.createObjectURL(blob);
-        const audio = new Audio(blobUrl);
-        audio.play().catch((err) => {
-          console.error('Audio playback failed:', err);
+function unlockAudioContext(): AudioContext | null {
+    if (typeof window === 'undefined')
+        return null;
+
+    const AudioContextCtor = window.AudioContext
+        || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+
+    if (!AudioContextCtor)
+        return null;
+
+    if (!audioContext)
+        audioContext = new AudioContextCtor();
+
+    if (audioContext.state === 'suspended')
+        void audioContext.resume();
+
+    return audioContext;
+}
+
+export async function CreateAudio(id: string | undefined) {
+    // Resume during the click, before the network request, so a slow response
+    // can still play after the user-activation window closes.
+    const ctx = unlockAudioContext();
+
+    try {
+        const response = await fetch(api + '/Course/StreamAudio?wordId=' + encodeURIComponent(id ?? ''), {
+            method: 'POST',
+            headers: GetHeader()
         });
 
-        // Optional: revoke the blob URL later to free memory
-        audio.onended = () => {
-          URL.revokeObjectURL(blobUrl);
-        };
-      })
-    .catch(error => HandleApiError(error));
+        if (!response.ok || !ctx) {
+            console.log(`HTTP error! status: ${response.status}`);
+            return;
+        }
+
+        const bytes = await response.arrayBuffer();
+        if (bytes.byteLength === 0)
+            return;
+
+        const audioBuffer = await ctx.decodeAudioData(bytes.slice(0));
+        const source = ctx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(ctx.destination);
+        source.start(0);
+    }
+    catch (error) {
+        HandleApiError(error as ApiError);
+    }
 }
 
 function GetHeader(){

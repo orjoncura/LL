@@ -20,6 +20,8 @@ export default function RootLayout({
 }>) {
   return (
       <html lang="en" >
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/Images/logo-192.png" type="image/png" sizes="192x192" />
         <link rel="manifest" href="/manifest.json" />
         <body className="mainTxt">
           <ProtectedLayout children={children} />

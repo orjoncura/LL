@@ -61,16 +61,10 @@ public class WordRepository(AppDbContext db,
             .Include(word => word.Document)
             .FirstOrDefault(w => w.Id == encryptionService.Decrypt(wordId));
 
-        if (word == null)
+        if (word?.Document?.Content == null || word.Document.Content.Length == 0)
             return null;
-        
-        var memoryStream = new MemoryStream();
-        // Write audio data to memoryStream (replace with actual logic)
-        memoryStream.Write(word.Document?.Content);
-        memoryStream.Seek(0, SeekOrigin.Begin);
 
-        // Return memory stream as content
-        return memoryStream;
+        return new MemoryStream(word.Document.Content);
     }
     
     public WordShort Insert(string name, int languageId, int userId, int rating = (int)ImportanceRatingEnum.Medium)

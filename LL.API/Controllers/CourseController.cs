@@ -335,7 +335,11 @@ namespace LL.API.Controllers
         {
             try
             {
-                return new FileStreamResult(wordRepository.GetFileStreamById(wordId), "audio/wav");
+                var audio = wordRepository.GetFileStreamById(wordId);
+                if (audio == null || audio.Length == 0)
+                    return NotFound();
+
+                return new FileStreamResult(audio, "audio/mpeg");
             }
             catch (Exception ex)
             {
