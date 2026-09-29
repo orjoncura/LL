@@ -178,7 +178,7 @@ const handleSubmit = async () => {
 
   return (
 
-    <div>
+    <div className="create-page">
 
       <Navbar /> 
 
