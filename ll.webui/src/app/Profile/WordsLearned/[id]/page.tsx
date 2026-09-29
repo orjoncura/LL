@@ -28,7 +28,7 @@ export default function WordsLearned() {
 
         var difficultyId = +params.id;
         GetWordsByDifficulty(LanguageEnum.Spanish, difficultyId)
-        .then(words => setWords(words))
+        .then(words => setWords(Array.isArray(words) ? words : []))
         .finally(() => setLoading(false));
       }
     }, []);
