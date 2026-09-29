@@ -47,9 +47,9 @@ public class Program
         var textToSpeechService = scope.ServiceProvider.GetRequiredService<ITextToSpeechService>();
 
         var words = await db.Words
-            .Include(w => w.Document)
-            .Where(w => w.Document == null
-                        || w.Document.Content.Length == 0)
+            .Include(w => w.Blob)
+            .Where(w => w.Blob == null
+                        || w.Blob.Content.Length == 0)
             .ToListAsync();
 
         Console.WriteLine($"Words missing sound: {words.Count}");
@@ -65,17 +65,17 @@ public class Program
                 if (audio.Length == 0)
                     throw new InvalidOperationException("Sound creator returned empty audio.");
 
-                if (word.Document == null)
+                if (word.Blob == null)
                 {
-                    var document = new ContentEntry { Content = audio };
-                    db.ContentEntries.Add(document);
+                    var blob = new Blob { Content = audio };
+                    db.Blobs.Add(blob);
                     await db.SaveChangesAsync();
-                    word.DocumentId = document.Id;
+                    word.BlobId = blob.Id;
                 }
                 else
                 {
-                    word.Document.Content = audio;
-                    db.Entry(word.Document).Property(d => d.Content).IsModified = true;
+                    word.Blob.Content = audio;
+                    db.Entry(word.Blob).Property(d => d.Content).IsModified = true;
                 }
 
                 await db.SaveChangesAsync();

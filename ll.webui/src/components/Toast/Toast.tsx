@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Button from 'react-bootstrap/Button';
 import Col from 'react-bootstrap/Col';
 import Row from 'react-bootstrap/Row';
@@ -12,20 +12,23 @@ interface ToastItem {
 
 export function useToast() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = (message: string) => {
     const id = Date.now();
-    setToasts((prev) => [...prev, { id, message }]);
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    setToasts([{ id, message }]);
 
-    // Auto-remove after 3 seconds
-    setTimeout(() => {
+    timeoutRef.current = setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 8000);
   };
 
 
   const ToastContainer = () => (
-    <div className="position-fixed top-0 end-0 p-3" style={{ zIndex: 1080 }}>
+    <div className="toast-container">
       {toasts.map((toast) => (
         <Row key={toast.id}>
           <Toast>

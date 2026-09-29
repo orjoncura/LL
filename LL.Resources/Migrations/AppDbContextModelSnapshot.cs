@@ -17,12 +17,12 @@ namespace LL.Resources.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.4")
+                .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("LL.Resources.Models.ContentEntry", b =>
+            modelBuilder.Entity("LL.Resources.Models.Blob", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -36,7 +36,7 @@ namespace LL.Resources.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ContentEntries");
+                    b.ToTable("Blobs");
                 });
 
             modelBuilder.Entity("LL.Resources.Models.Course", b =>
@@ -800,14 +800,14 @@ namespace LL.Resources.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("BlobId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("CreatedById")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("DocumentId")
-                        .HasColumnType("integer");
 
                     b.Property<int>("ImportanceRatingId")
                         .ValueGeneratedOnAdd()
@@ -826,9 +826,9 @@ namespace LL.Resources.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedById");
+                    b.HasIndex("BlobId");
 
-                    b.HasIndex("DocumentId");
+                    b.HasIndex("CreatedById");
 
                     b.HasIndex("ImportanceRatingId");
 
@@ -1384,15 +1384,15 @@ namespace LL.Resources.Migrations
 
             modelBuilder.Entity("LL.Resources.Models.Word", b =>
                 {
-                    b.HasOne("LL.Resources.Models.User", "CreatedBy")
+                    b.HasOne("LL.Resources.Models.Blob", "Blob")
                         .WithMany()
-                        .HasForeignKey("CreatedById")
+                        .HasForeignKey("BlobId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("LL.Resources.Models.ContentEntry", "Document")
+                    b.HasOne("LL.Resources.Models.User", "CreatedBy")
                         .WithMany()
-                        .HasForeignKey("DocumentId")
+                        .HasForeignKey("CreatedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -1408,9 +1408,9 @@ namespace LL.Resources.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("CreatedBy");
+                    b.Navigation("Blob");
 
-                    b.Navigation("Document");
+                    b.Navigation("CreatedBy");
 
                     b.Navigation("ImportanceRating");
 

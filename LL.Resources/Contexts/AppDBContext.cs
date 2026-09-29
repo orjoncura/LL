@@ -36,7 +36,7 @@ public class AppDbContext : DbContext
     public DbSet<WordDifficulty> WordDifficulties { get; set; }
     public DbSet<WordDifficultyLog> WordDifficultyLogs { get; set; }
     public DbSet<WordLink> WordLinks { get; set; }
-    public DbSet<ContentEntry> ContentEntries { get; set; }
+    public DbSet<Blob> Blobs { get; set; }
     public DbSet<Exercise> Exercises { get; set; }
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -258,7 +258,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Word>(entity =>
         {
             entity.Property(ut => ut.Name).IsRequired();
-            entity.Property(ut => ut.DocumentId).IsRequired();
+            entity.Property(ut => ut.BlobId).IsRequired();
             entity.Property(ut => ut.ImportanceRatingId).IsRequired()
                 .HasDefaultValue(ImportanceRatingEnum.Low);
             
@@ -267,9 +267,9 @@ public class AppDbContext : DbContext
             
             entity.Property(ut => ut.CreatedById).IsRequired();
 
-            entity.HasOne(ut => ut.Document)
+            entity.HasOne(ut => ut.Blob)
                 .WithMany()
-                .HasForeignKey(ut => ut.DocumentId)
+                .HasForeignKey(ut => ut.BlobId)
                 .OnDelete(DeleteBehavior.Restrict);
             
             entity.HasOne(ut => ut.CreatedBy)
@@ -370,7 +370,7 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.Restrict);
         });
         
-        modelBuilder.Entity<ContentEntry>(entity =>
+        modelBuilder.Entity<Blob>(entity =>
         {
             entity.Property(ut => ut.Id).IsRequired();
             entity.Property(ut => ut.Content).IsRequired();

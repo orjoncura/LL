@@ -58,13 +58,13 @@ public class WordRepository(AppDbContext db,
     public MemoryStream? GetFileStreamById(string wordId)
     {
         var word = db.Words
-            .Include(word => word.Document)
+            .Include(word => word.Blob)
             .FirstOrDefault(w => w.Id == encryptionService.Decrypt(wordId));
 
-        if (word?.Document?.Content == null || word.Document.Content.Length == 0)
+        if (word?.Blob?.Content == null || word.Blob.Content.Length == 0)
             return null;
 
-        return new MemoryStream(word.Document.Content);
+        return new MemoryStream(word.Blob.Content);
     }
     
     public WordShort Insert(string name, int languageId, int userId, int rating = (int)ImportanceRatingEnum.Medium)
@@ -73,18 +73,18 @@ public class WordRepository(AppDbContext db,
         
         if (word == null)
         {
-            var document = new ContentEntry()
+            var blob = new Blob()
             {
                 Content = textToSpeechService.CreateAudio(name, (LanguageEnum)languageId)
             };
             
-            db.Add(document);
+            db.Add(blob);
             db.SaveChanges();
             
             word = new Word
             { 
                 Name = name.Trim().ToLower(),
-                DocumentId = document.Id,
+                BlobId = blob.Id,
                 LanguageId = languageId,
                 ImportanceRatingId = rating,
                 IsActive = true,
