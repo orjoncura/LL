@@ -1,5 +1,16 @@
-const CACHE_NAME = 'll-app-shell-v1';
+const CACHE_NAME = 'll-app-shell-v2';
 const APP_SHELL = ['/', '/manifest.json', '/icon.png', '/badge.png'];
+
+function shouldBypassCache(request) {
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return true;
+  // Page loads and Next.js client navigations must hit the network.
+  // A cached document served in place of an RSC response drops the first click.
+  if (request.mode === 'navigate') return true;
+  if (url.pathname.startsWith('/_next/')) return true;
+  if (url.searchParams.has('_rsc')) return true;
+  return false;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -19,7 +30,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const isHttp = event.request.url.startsWith('http');
-  if (!isHttp) return;
+  if (!isHttp || shouldBypassCache(event.request)) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

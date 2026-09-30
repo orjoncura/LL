@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { GetToken } from '@/utils/Security/AuthManager'
 import ServiceWorkerRegistration from './System/ServiceWorkerRegistration';
+import CourseReadyWatcher from './System/CourseReadyWatcher';
 import { SyncOfflineQueue } from '@/utils/Security/httpClient';
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
@@ -29,5 +30,11 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
     return null;
   }
 
-  return <><ServiceWorkerRegistration/>{children}</>;
+  const signedIn = !!GetToken();
+
+  return <>
+    <ServiceWorkerRegistration/>
+    {signedIn && <CourseReadyWatcher />}
+    {children}
+  </>;
 }

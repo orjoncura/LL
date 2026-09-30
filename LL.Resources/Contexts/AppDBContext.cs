@@ -50,9 +50,23 @@ public class AppDbContext : DbContext
             entity.Property(p => p.Email).IsRequired();
             entity.Property(p => p.PasswordHash).IsRequired();
             entity.Property(p => p.Salt).IsRequired();
+            entity.Property(u => u.LanguageFromId).IsRequired()
+                .HasDefaultValue((int)LanguageEnum.Spanish);
+            entity.Property(u => u.LanguageToId).IsRequired()
+                .HasDefaultValue((int)LanguageEnum.English);
             entity.Property(u => u.IsActive).IsRequired();
             entity.Property(u => u.CreatedDate).IsRequired()  
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(u => u.LanguageFrom)
+                .WithMany()
+                .HasForeignKey(u => u.LanguageFromId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(u => u.LanguageTo)
+                .WithMany()
+                .HasForeignKey(u => u.LanguageToId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
         
         modelBuilder.Entity<User>().HasData(
@@ -72,9 +86,23 @@ public class AppDbContext : DbContext
         {
             entity.Property(p => p.Email).IsRequired();
             entity.Property(p => p.PasswordHash).IsRequired();
+            entity.Property(u => u.LanguageFromId).IsRequired()
+                .HasDefaultValue((int)LanguageEnum.Spanish);
+            entity.Property(u => u.LanguageToId).IsRequired()
+                .HasDefaultValue((int)LanguageEnum.English);
             entity.Property(u => u.IsActive).IsRequired();
             entity.Property(u => u.CreatedDate).IsRequired()  
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(u => u.LanguageFrom)
+                .WithMany()
+                .HasForeignKey(u => u.LanguageFromId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(u => u.LanguageTo)
+                .WithMany()
+                .HasForeignKey(u => u.LanguageToId)
+                .OnDelete(DeleteBehavior.Restrict);
             
             entity.HasOne(p => p.User)
                 .WithMany()

@@ -263,6 +263,12 @@ namespace LL.Resources.Migrations
                             Id = 2,
                             CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Value = "Spanish"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Value = "Albanian"
                         });
                 });
 
@@ -700,6 +706,16 @@ namespace LL.Resources.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("LanguageFromId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(2);
+
+                    b.Property<int>("LanguageToId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
@@ -710,6 +726,10 @@ namespace LL.Resources.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LanguageFromId");
+
+                    b.HasIndex("LanguageToId");
+
                     b.ToTable("Users");
 
                     b.HasData(
@@ -719,6 +739,8 @@ namespace LL.Resources.Migrations
                             CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "",
                             IsActive = false,
+                            LanguageFromId = 2,
+                            LanguageToId = 1,
                             PasswordHash = "",
                             Salt = ""
                         });
@@ -747,6 +769,16 @@ namespace LL.Resources.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("LanguageFromId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(2);
+
+                    b.Property<int>("LanguageToId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
@@ -761,6 +793,10 @@ namespace LL.Resources.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("LanguageFromId");
+
+                    b.HasIndex("LanguageToId");
 
                     b.HasIndex("UserId");
 
@@ -1352,11 +1388,42 @@ namespace LL.Resources.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("LL.Resources.Models.User", b =>
+                {
+                    b.HasOne("LL.Resources.Models.Language", "LanguageFrom")
+                        .WithMany()
+                        .HasForeignKey("LanguageFromId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LL.Resources.Models.Language", "LanguageTo")
+                        .WithMany()
+                        .HasForeignKey("LanguageToId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("LanguageFrom");
+
+                    b.Navigation("LanguageTo");
+                });
+
             modelBuilder.Entity("LL.Resources.Models.UserLog", b =>
                 {
                     b.HasOne("LL.Resources.Models.User", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LL.Resources.Models.Language", "LanguageFrom")
+                        .WithMany()
+                        .HasForeignKey("LanguageFromId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LL.Resources.Models.Language", "LanguageTo")
+                        .WithMany()
+                        .HasForeignKey("LanguageToId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -1367,6 +1434,10 @@ namespace LL.Resources.Migrations
                         .IsRequired();
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("LanguageFrom");
+
+                    b.Navigation("LanguageTo");
 
                     b.Navigation("User");
                 });

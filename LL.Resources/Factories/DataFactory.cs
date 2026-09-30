@@ -15,6 +15,8 @@ public static class DataFactory
             Id = id,
             Title = course.Title,
             Text = course.Value,
+            LanguageFromId = course.LanguageFromId,
+            LanguageToId = course.LanguageToId,
             IsCompleted = course.IsCompleted,
             CreatedAt = course.CreatedDate,
             CreatedDate = new DateTimeViewModel(course.CreatedDate) 
@@ -44,6 +46,8 @@ public static class DataFactory
             Id = user.Id,
             Email = user.Email,
             PasswordHash = user.PasswordHash,
+            LanguageFromId = user.LanguageFromId,
+            LanguageToId = user.LanguageToId,
             CreatedDate = user.CreatedDate
         };
     public static WordShort Convert(Word word) =>

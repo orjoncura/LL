@@ -57,8 +57,16 @@ public class SecurityService(
         
         if(!TextHelper.IsValidEmail(model.Email) || model.Email != email)
             return false;
+
+        if (!IsSupportedLanguagePair(model.LanguageFromId, model.LanguageToId))
+            return false;
             
-        return userRepository.Insert(email, model.Password, (int)UserEnum.Admin) > 0;
+        return userRepository.Insert(
+            email,
+            model.Password,
+            (int)UserEnum.Admin,
+            model.LanguageFromId,
+            model.LanguageToId) > 0;
     }
     public bool ResetPassword(string email, string ip, string url)
     {
@@ -112,5 +120,9 @@ public class SecurityService(
         
         return new ProfileViewModel(user.Email, user.CreatedDate);
     }
+
+    private static bool IsSupportedLanguagePair(int languageFromId, int languageToId) =>
+        languageToId == (int)LanguageEnum.English
+        && (languageFromId == (int)LanguageEnum.Spanish || languageFromId == (int)LanguageEnum.Albanian);
 }
 

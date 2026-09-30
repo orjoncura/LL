@@ -26,6 +26,12 @@
   margin-bottom: 1.5rem;
 }
 
+.preparing-note {
+  color: var(--color-text-subtle);
+  margin-top: -0.75rem;
+  margin-bottom: 1.5rem;
+}
+
 /* Progress Card */
 .progress-card {
   background: var(--color-surface);
@@ -47,12 +53,6 @@
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-text);
-}
-
-.progress-count {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-primary);
 }
 
 .progress-bar-container {

@@ -8,6 +8,7 @@ import FeedbackView from '@/components/Feedback/FeedbackView';
 import { useRouter } from 'next/navigation';
 import { CourseViewModel } from '@/utils/Models/models';
 import { GetCourses, DeleteCourseById } from '@/utils/Controllers/CourseController'
+import { isCourseStillGenerating } from '@/utils/Course/courseGeneration'
 
 import './page.css';
 
@@ -76,17 +77,17 @@ export default function CourseList() {
     
   }, []);
 
-  const hasInProgressCourses = courses.some(course => getCourseStatus(course) === 'InProgress');
+  const hasGeneratingCourses = courses.some(course => isCourseStillGenerating(course));
 
   useEffect(() => {
-    if (!hasInProgressCourses) return;
+    if (!hasGeneratingCourses) return;
 
     const intervalId = window.setInterval(() => {
       loadCourses(false);
     }, 4000);
 
     return () => window.clearInterval(intervalId);
-  }, [hasInProgressCourses]);
+  }, [hasGeneratingCourses]);
 
   useEffect(() => {
     const refreshOnFocus = () => loadCourses(false);

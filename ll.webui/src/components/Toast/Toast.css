@@ -1,4 +1,4 @@
-.toast-container {
+.ll-toast-container {
   position: fixed;
   top: 5.5rem;
   right: 1rem;
@@ -9,7 +9,7 @@
   pointer-events: none;
 }
 
-.toast {
+.ll-toast {
   background: #333;
   color: white;
   padding: 0.75rem 1rem;

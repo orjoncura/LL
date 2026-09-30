@@ -1,3 +1,4 @@
+using LL.Core.Enums;
 using LL.Core.Interfaces.Extensions;
 using LL.Core.Interfaces.Repositories;
 using LL.Core.Model.DataTransferObjects;
@@ -61,7 +62,12 @@ public class UserRepository(AppDbContext db, IEncryptionService encryptionServic
             && u.Email.ToLower().Trim() == email.ToLower().Trim() 
             && u.IsActive);
      
-    public int Insert(string email, string password, int loginId)
+    public int Insert(
+        string email,
+        string password,
+        int loginId,
+        int languageFromId = (int)LanguageEnum.Spanish,
+        int languageToId = (int)LanguageEnum.English)
     {
         User? user = Get(email);
          
@@ -75,6 +81,8 @@ public class UserRepository(AppDbContext db, IEncryptionService encryptionServic
             Email = email,
             PasswordHash = hashPasswordModel.Password,
             Salt = hashPasswordModel.Salt,
+            LanguageFromId = languageFromId,
+            LanguageToId = languageToId,
             IsActive = true,
         };
 
@@ -87,6 +95,8 @@ public class UserRepository(AppDbContext db, IEncryptionService encryptionServic
             Email = email,
             PasswordHash = hashPasswordModel.Password,
             Salt = hashPasswordModel.Salt,
+            LanguageFromId = languageFromId,
+            LanguageToId = languageToId,
             IsActive = true,
             CreatedById = loginId,
             CreatedDate = DateTime.Now
@@ -117,6 +127,9 @@ public class UserRepository(AppDbContext db, IEncryptionService encryptionServic
             UserId = user.Id,
             Email = user.Email,
             PasswordHash = user.PasswordHash,
+            Salt = user.Salt,
+            LanguageFromId = user.LanguageFromId,
+            LanguageToId = user.LanguageToId,
             IsActive = user.IsActive,
             CreatedById = loginId,
             CreatedDate = DateTime.Now

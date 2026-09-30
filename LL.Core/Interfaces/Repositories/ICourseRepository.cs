@@ -11,4 +11,5 @@ public interface ICourseRepository
     bool DeleteCourseById(string id, int userId);
     List<CourseViewModel> GetCoursesByUserId(int userId);
     CourseViewModel? GetById(string encryptedId);
+    CourseViewModel? GetByIdForUser(string encryptedId, int userId);
 }

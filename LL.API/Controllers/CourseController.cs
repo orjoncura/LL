@@ -3,6 +3,7 @@ using System.Net.Mime;
 using LL.Core.Interfaces.Extensions;
 using LL.Core.Interfaces.Repositories;
 using LL.Core.Interfaces.Services;
+using LL.Core.Model.DataTransferObjects;
 using LL.Core.Models.Arguments;
 using LL.Core.Models.ViewModels;
 
@@ -51,17 +52,23 @@ namespace LL.API.Controllers
         }
         
         /// <summary>
-        /// Pass a list of words and get a seminar in the selected language
+        /// Create a course and return its id. Sentence groups and exercises are created by the following calls.
         /// </summary>
         /// <param name="courseRequest">Contains text, LanguageIdFrom (Input language) and languageIdTo (the language the words will be translated to)</param>
-        /// <response code="200">The new seminar</response>
+        /// <response code="200">The new course id</response>
         [HttpPost("Create")]
-        [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status200OK)]
         public async Task<ActionResult> Create([FromBody] CourseRequestModel courseRequest)
         {
             try
             {
-                return Ok(await courseService.CreateCourse(courseRequest, UserId));
+                var courseId = await courseService.CreateCourse(courseRequest, UserId);
+                if (string.IsNullOrWhiteSpace(courseId))
+                    return BadRequest();
+
+                // A bare string is written as text/plain, which the client cannot JSON-parse,
+                // so course creation looks successful and GetSentenceGroups is never called.
+                return new JsonResult(courseId);
             }
             catch (Exception ex)
             {
@@ -76,6 +83,61 @@ namespace LL.API.Controllers
 
                 appMonitoringService.ExportError(ex, exceptionData);
                 
+                return ErrorStatusCode;
+            }
+        }
+
+        /// <summary>
+        /// Split a course into sentence groups.
+        /// </summary>
+        /// <param name="courseId">Encrypted id of the course</param>
+        /// <response code="200">The sentence groups for the course</response>
+        [HttpGet("GetSentenceGroups")]
+        [ProducesResponseType(typeof(SentenceGroupsResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult GetSentenceGroups([FromQuery] string courseId)
+        {
+            try
+            {
+                var groups = courseService.GetSentenceGroups(courseId, UserId);
+                if (groups == null)
+                    return NotFound();
+
+                return Ok(groups);
+            }
+            catch (Exception ex)
+            {
+                var exceptionData = new Dictionary<string, object>();
+                exceptionData["courseId"] = courseId;
+                appMonitoringService.ExportError(ex, exceptionData);
+                return ErrorStatusCode;
+            }
+        }
+
+        /// <summary>
+        /// Create the flashcards and exercises for one sentence group.
+        /// </summary>
+        /// <response code="200">The flashcard and exercise modules created for this group</response>
+        [HttpPost("CreateExercises")]
+        [ProducesResponseType(typeof(CreateExercisesResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult> CreateExercises([FromBody] CreateExercisesRequest request)
+        {
+            try
+            {
+                var exercises = await courseService.CreateExercises(request, UserId);
+                if (exercises == null)
+                    return NotFound();
+
+                return Ok(exercises);
+            }
+            catch (Exception ex)
+            {
+                var exceptionData = new Dictionary<string, object>();
+                if (request != null)
+                    exceptionData["courseId"] = request.CourseId;
+
+                appMonitoringService.ExportError(ex, exceptionData);
                 return ErrorStatusCode;
             }
         }
@@ -125,6 +187,36 @@ namespace LL.API.Controllers
             }
         }
         
+        /// <summary>
+        /// Get one course for the signed-in user.
+        /// </summary>
+        /// <param name="courseId">Encrypted id of the selected course</param>
+        /// <response code="200">The course</response>
+        /// <response code="404">The course does not exist for this user</response>
+        [HttpGet("GetCourseById")]
+        [ProducesResponseType(typeof(CourseViewModel), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public ActionResult GetCourseById([FromQuery] string courseId)
+        {
+            try
+            {
+                var course = courseRepository.GetByIdForUser(courseId, UserId);
+                if (course == null)
+                    return NotFound();
+
+                return Ok(course);
+            }
+            catch (Exception ex)
+            {
+                var exceptionData = new Dictionary<string, object>();
+                exceptionData["courseId"] = courseId;
+
+                appMonitoringService.ExportError(ex, exceptionData);
+
+                return ErrorStatusCode;
+            }
+        }
+
         /// <summary>
         /// Get all the modules of a course by course id.
         /// </summary>

@@ -31,7 +31,9 @@ public class CourseServiceTest
         
         var mockAgentService = new Mock<IAgentService>();
         mockAgentService.Setup(service => service.Run(It.IsAny<string>()))
-            .ReturnsAsync("[{\"Word\":\"Creo\",\"Translation\":\"I believe\",\"Definition\":\"to think\",\"PartOfSpeech\":\"Verb\",\"Importance\":1}]");
+            .ReturnsAsync((string prompt) => prompt.Contains("\"Original\"")
+                ? "[{\"Original\":\"Creo en los milagros\",\"Translated\":\"I believe in miracles\",\"Extra\":\"yesterday\"}]"
+                : "[{\"Word\":\"Creo\",\"Translation\":\"I believe\",\"Definition\":\"to think\",\"PartOfSpeech\":\"Verb\",\"Importance\":1}]");
         
         var mockTextToSpeechService = new Mock<ITextToSpeechService>();
         mockTextToSpeechService.Setup(service => service.CreateAudio(It.IsAny<string>(), It.IsAny<LanguageEnum>()))
@@ -65,12 +67,40 @@ public class CourseServiceTest
             Text = "Creo en los milagros desde que te vi"
         };
         
-        Assert.True(await _courseService.CreateCourse(courseRequest, 1));
+        var courseId = await _courseService.CreateCourse(courseRequest, 1);
+        Assert.False(string.IsNullOrWhiteSpace(courseId));
 
-        var created = _courseRepository.GetCoursesByUserId(1).First(c => c.Title == courseRequest.Title);
-        var modules = _moduleRepository.GetByCourseId(created.Id);
+        var groups = _courseService.GetSentenceGroups(courseId!, 1);
+        Assert.NotNull(groups);
+        Assert.NotEmpty(groups.Groups);
+
+        var exercises = new List<LL.Core.Models.ViewModels.ExerciseViewModel>();
+        var flashcards = new List<LL.Core.Models.ViewModels.WordViewModel>();
+        for (int i = 0; i < groups.Groups.Count; i++)
+        {
+            var created = await _courseService.CreateExercises(new CreateExercisesRequest
+            {
+                CourseId = courseId!,
+                Sentences = groups.Groups[i].Sentences,
+                Words = groups.Groups[i].Words,
+                Part = i + 1,
+                IsLast = i == groups.Groups.Count - 1
+            }, 1);
+
+            Assert.NotNull(created);
+            if (created.Exercises != null)
+                exercises.AddRange(created.Exercises.Exercises);
+            if (created.Flashcards != null)
+                flashcards.AddRange(created.Flashcards.Words);
+        }
+
+        Assert.NotEmpty(exercises);
+        Assert.NotEmpty(flashcards);
+        var createdCourse = _courseRepository.GetCoursesByUserId(1).First(c => c.Title == courseRequest.Title);
+        var modules = _moduleRepository.GetByCourseId(createdCourse.Id);
         Assert.Contains(modules, m => m.TypeId == (int)ModuleTypeEnum.Flashcards);
         Assert.Contains(modules, m => m.TypeId == (int)ModuleTypeEnum.Exercises);
+        Assert.True(createdCourse.IsCompleted);
     }
 
     [Fact]
@@ -83,7 +113,7 @@ public class CourseServiceTest
             LanguageToId = 0
         };
 
-        Assert.False(await _courseService.CreateCourse(courseRequest, 1));
+        Assert.Null(await _courseService.CreateCourse(courseRequest, 1));
     }
 
     [Fact]
@@ -98,17 +128,12 @@ public class CourseServiceTest
             Text = "Hola amigo como estas hoy"
         };
 
-        var createTask = _courseService.CreateCourse(courseRequest, 1);
+        var courseId = await _courseService.CreateCourse(courseRequest, 1);
+        Assert.False(string.IsNullOrWhiteSpace(courseId));
 
-        // Give the service a moment to insert the pending course row.
-        await Task.Delay(50);
         var coursesDuringCreate = _courseRepository.GetCoursesByUserId(1);
-        Assert.Contains(coursesDuringCreate, c => c.Title == title);
-
-        Assert.True(await createTask);
-
-        var coursesAfterCreate = _courseRepository.GetCoursesByUserId(1);
-        var created = coursesAfterCreate.First(c => c.Title == title);
+        var created = coursesDuringCreate.First(c => c.Title == title);
         Assert.True(created.HasModules || created.Status is "Ready" or "InProgress" or "Failed");
+        Assert.False(created.IsCompleted);
     }
 }

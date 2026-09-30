@@ -3,6 +3,8 @@ export interface ConfirmationModel {
   confirmPassword: string;
   token: string;
   email: string;
+  languageFromId?: number;
+  languageToId?: number;
 }
 
 export interface NewUserModel {
@@ -100,6 +102,38 @@ export interface WordViewModel {
 export interface meaningShort {
   type?: number;
   definitions?: string[];
+}
+
+export interface SentenceGroupResult {
+  sentences: string[];
+  words: string[];
+}
+
+export interface CreatedModuleViewModel {
+  id: string;
+  title?: string;
+  typeId?: number;
+  unlocked?: boolean;
+  words?: WordViewModel[];
+  exercises?: ExerciseViewModel[];
+}
+
+export interface SentenceGroupsResponse {
+  keyWords?: CreatedModuleViewModel | null;
+  groups: SentenceGroupResult[];
+}
+
+export interface CreateExercisesResponse {
+  flashcards?: CreatedModuleViewModel | null;
+  exercises?: CreatedModuleViewModel | null;
+}
+
+export interface CreateExercisesRequest {
+  courseId: string;
+  sentences: string[];
+  words: string[];
+  part: number;
+  isLast: boolean;
 }
 
 export interface ExerciseViewModel {

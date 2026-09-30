@@ -4,21 +4,23 @@ namespace LL.Core.Factories
 {
     public static class PromptFactory
     {
-        public static string CreateExercisesPrompt(string text, int languageToId)
+        public static string CreateExercisesPrompt(string text, int languageFromId, int languageToId)
         {
+            string languageFrom = Enum.GetName(typeof(LanguageEnum), languageFromId) ?? string.Empty;
             string languageTo = Enum.GetName(typeof(LanguageEnum), languageToId) ?? string.Empty;
 
             string prompt = string.Format(@"
-                Return a JSON file that contains the sentence and its translation to {1}
-                If the words are in different language, explicit or isn't understandable, just ignore this specific sentence.
+                The learner knows {1} and is learning {2}. Return a JSON file that contains each sentence and its translation into {2}.
+                The source text may be written in another language. Rewrite Original into {1}. Do not leave Original in the source language unless that language is already {1}.
+                Original must be written only in {1}. Translated and Extra must be written only in {2}. Do not use any other language.
+                If a sentence is in a different language, explicit, or isn't understandable, ignore that sentence.
                 Please make sure what you return is appropriate for kids.
-                Also add extra words in the same language as the translated statement, 
-                if the statement is 'I want to drive' the extra words can be 'You can train'.
-                The extra words will be used in a multi select exercise to confuse the user
-                Ignore sentences that wouldn't be useful in a e-learning platform, like 'Hi, Mark'
+                Also add extra words in {2}, in the same language as the translated statement.
+                The extra words will be used in a multi select exercise to confuse the user.
+                Ignore sentences that wouldn't be useful in a e-learning platform, like a greeting that only names a person.
                 Most of the sentences with two/three words should be ignored because they are not useful for learning.
-                All objects in the JSON need to contain all three items:   Original, Translated, Extra
-                Make sure none of is empty.
+                All objects in the JSON need to contain all three items: Original, Translated, Extra
+                Make sure none of them is empty.
 
                 The JSON file should have the following format:
                 [
@@ -26,20 +28,10 @@ namespace LL.Core.Factories
                     ""Original"": """",
                     ""Translated"": """",
                     ""Extra"": """"
-                  }},
-                  {{
-                    ""Original"": """",
-                    ""Translated"": """",
-                    ""Extra"": """"
-                  }},
-                  {{
-                    ""Original"": """",
-                    ""Translated"": """",
-                    ""Extra"": """"
                   }}
                 ]
 
-                Create the JSON based on the following sentences :{0}", text, languageTo);
+                Create the JSON based on the following source text. Original must be {1}, and Translated must be {2}: {0}", text, languageFrom, languageTo);
 
             return prompt;
         }
@@ -48,74 +40,70 @@ namespace LL.Core.Factories
         {
             string languageFrom = Enum.GetName(typeof(LanguageEnum), languageFromId) ?? string.Empty;
             string languageTo = Enum.GetName(typeof(LanguageEnum), languageToId) ?? string.Empty;
+            var example = ExampleWord(languageFromId, languageToId);
 
             string prompt = string.Format
-            (@"Create a JSON file based on a list of words that contains the word, its translation to {1}, 
-               its definition and a raking based on how important is in a language.
-               Return only a JSON file with the ranking and translations.
+            (@"Create a JSON file from a list of {1} words. Each item needs the word, its translation into {2},
+               a definition in {2}, its part of speech, and a ranking of how important the word is.
+               Return only JSON.
 
-               For Word:
-               Make sure the word is always in {1}
-
-               For Translation:
-
-               Do not translate it if it is a name of a person or a name of organisations and do not include special characters.
-               If a word is part of another language (e.g., 'su vida'), split it into individual words ('su' and 'vida') unless separating them changes meaning (e.g., 'otra vez' remains together).
-               Provide translations to {2} for each ranked word in the context they appear.
-               Make sure the translation is always in {2}
-
-               Example:
+               The source text may be written in another language. Rewrite each idea into {1}. Do not leave Word in the source language unless that language is already {1}.
+               Word must always be written in {1}. Do not rewrite the word in another language.
+               Translation and Definition must always be written in {2}. Do not use any other language.
+               Do not translate a name of a person or an organization, and do not include special characters.
+               If a phrase is made of words that can stand alone, split it into those words. Keep a phrase together only when splitting it changes the meaning.
+               Translate each ranked word into {2} using the context it appears in.
 
                For ranking:
 
-               Words critical to the mai n meaning of the sentence (e.g., nouns, verbs, key concepts) are ranked as '1'.
+               Words critical to the main meaning of the sentence (e.g., nouns, verbs, key concepts) are ranked as '1'.
                Less important words (e.g., adverbs, prepositions) are ranked as '2'.
                Function words (e.g., articles, conjunctions) are ranked as '3'.
 
-               Additionally:
+               Your response needs to always include JSON, even if it is empty, and every field needs a valid value.
+               Review the JSON and make sure Translation is in {2}, not in {1} or any other language.
+               Also make sure Definition and PartOfSpeech are included.
+               The JSON must include Word, Translation, Definition, PartOfSpeech, and Importance.
 
-               Your response needs to always include a JSON even is empty and all the fields need to have a valid value.
-               At the end review the JSON and make sure the translation is correct and it is not a name of a person/organization.
-               Also make sure that the 'Definition' and 'PartOfSpeech' are correct. If they are no included at all, please correct that
-               Make sure all of the items have a value, and none of them is missing 
-               The JSON must include all of them Word,Translation, Definition, PartOfSpeech and Importance
-
-               The JSON file should have the following format:
+               Follow this example for {1} to {2}. Copy the languages in the example, not the words:
 
                [
                  {{
-                   ""Word"": ""sentence"",
-                   ""Translation"": ""oración"",
-                   ""Definition"": ""The decision or judgement of a jury or court; a verdict."",
-                   ""PartOfSpeech"": ""noun"",
-                   ""Importance"": 1
-                 }},
-                 {{
-                   ""Word"": ""typically"",
-                   ""Translation"": ""típicamente"",                   
-                   ""Definition"": ""In a typical or common manner."",
-                   ""PartOfSpeech"": ""adverb"",
-                   ""Importance"": 2
-                 }},
-                 {{
-                   ""Word"": ""conveying"",
-                   ""Translation"": ""transmitir"",                   
-                   ""Definition"": ""To move (something) from one place to another."",
+                   ""Word"": ""{3}"",
+                   ""Translation"": ""{4}"",
+                   ""Definition"": ""{5}"",
                    ""PartOfSpeech"": ""verb"",
-                   ""Importance"": 2
-                 }},
-                 {{
-                   ""Word"": ""a"",
-                   ""Translation"": ""una"",
-                   ""Definition"": ""used when referring to someone or something for the first time in a text or conversation.."",
-                   ""PartOfSpeech"": ""Determiner"",
-                   ""Importance"": 3
+                   ""Importance"": 1
                  }}
                ]
 
-               Create the JSON file based on the following words: {0}", text, languageFrom, languageTo);
+               Create the JSON file from the source text below. Word must be {1}, and Translation must be {2}: {0}",
+                text,
+                languageFrom,
+                languageTo,
+                example.Word,
+                example.Translation,
+                example.Definition);
 
             return prompt;
+        }
+
+        private static (string Word, string Translation, string Definition) ExampleWord(int languageFromId, int languageToId)
+        {
+            if (languageFromId == (int)LanguageEnum.Albanian && languageToId == (int)LanguageEnum.English)
+                return ("besoj", "I believe", "To accept something as true.");
+
+            if (languageFromId == (int)LanguageEnum.Spanish && languageToId == (int)LanguageEnum.English)
+                return ("creo", "I believe", "To accept something as true.");
+
+            if (languageFromId == (int)LanguageEnum.English && languageToId == (int)LanguageEnum.Spanish)
+                return ("believe", "creo", "Aceptar algo como verdad.");
+
+            if (languageFromId == (int)LanguageEnum.English && languageToId == (int)LanguageEnum.Albanian)
+                return ("believe", "besoj", "Të pranosh diçka si të vërtetë.");
+
+            string languageTo = Enum.GetName(typeof(LanguageEnum), languageToId) ?? "the target language";
+            return ("word", "translation", "A short definition in " + languageTo + ".");
         }
         public static string CreateDefinitionPrompt(string text)
         {

@@ -6,6 +6,9 @@ import
    CourseRequestModel, 
    CourseViewModel, 
    ExerciseViewModel,
+   SentenceGroupsResponse,
+   CreateExercisesResponse,
+   CreateExercisesRequest,
    ModuleViewModel, 
    DeleteCourseWordModel,
    SetWordDifficultyModel, 
@@ -22,8 +25,25 @@ export async function GetKeyWords(languageId: number): Promise<WordViewModel[]> 
   return response;
 }
 
-export async function Create(courseRequestModel: CourseRequestModel): Promise<boolean> {
-    return await POST<boolean>('/Course/Create', JSON.stringify(courseRequestModel));
+export async function Create(courseRequestModel: CourseRequestModel): Promise<string | null> {
+    const courseId = await POST<string>('/Course/Create', JSON.stringify(courseRequestModel));
+    return typeof courseId === 'string' && courseId.length > 0 ? courseId : null;
+}
+
+export async function GetSentenceGroups(courseId: string): Promise<SentenceGroupsResponse | null> {
+    const response = await GET<SentenceGroupsResponse>('/Course/GetSentenceGroups?courseId=' + encodeURIComponent(courseId));
+    if (!response)
+        return null;
+
+    return response;
+}
+
+export async function CreateExercises(request: CreateExercisesRequest): Promise<CreateExercisesResponse | null> {
+    const response = await POST<CreateExercisesResponse>('/Course/CreateExercises', JSON.stringify(request));
+    if (!response)
+        return null;
+
+    return response;
 }
 
 export async function GetCourses(): Promise<CourseViewModel[]> {
@@ -32,6 +52,15 @@ export async function GetCourses(): Promise<CourseViewModel[]> {
   if (!response || response.length === 0) {
     return [];
   }
+
+  return response;
+}
+
+export async function GetCourseById(courseId: string): Promise<CourseViewModel | null> {
+  const response = await GET<CourseViewModel>('/Course/GetCourseById?courseId=' + courseId);
+
+  if (!response)
+    return null;
 
   return response;
 }

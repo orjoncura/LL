@@ -125,6 +125,12 @@ async function HandleApiResponse<T>(response: ApiResponse){
             console.log(`HTTP error! status: ${response.status}`);
             return null;
        }else if(response.ok){
+            const contentType = response.headers.get('content-type') ?? '';
+            if (contentType.includes('text/plain')) {
+                const text = await response.text();
+                return text.length > 0 ? text : null;
+            }
+
             return await response.json() as T;
        }
     } catch (e) {

@@ -35,8 +35,22 @@ const Navbar: React.FC = () => {
   return (
     <nav className={styles.navbar}>
       <div className={styles.links}>
-        <h2>
-          <Link className='mainTxt' href="/Course/Create">Fluente</Link>
+        <h2 className={styles.brand}>
+          <Link
+            className='mainTxt'
+            href="/Course/Create"
+            prefetch={true}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                return;
+              }
+
+              event.preventDefault();
+              router.push('/Course/Create');
+            }}
+          >
+            Fluente
+          </Link>
         </h2>
       </div>
       <ul className={styles.links}>

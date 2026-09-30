@@ -1,9 +1,13 @@
-﻿using LL.Core.Models.Arguments;
+﻿using LL.Core.Model.DataTransferObjects;
+using LL.Core.Models.Arguments;
+using LL.Core.Models.ViewModels;
 
 namespace LL.Core.Interfaces.Services
 {
     public interface ICourseService
     {
-        Task<bool> CreateCourse(CourseRequestModel courseRequest, int userId);
+        Task<string?> CreateCourse(CourseRequestModel courseRequest, int userId);
+        SentenceGroupsResponse? GetSentenceGroups(string courseId, int userId);
+        Task<CreateExercisesResponse?> CreateExercises(CreateExercisesRequest request, int userId);
     }
 }

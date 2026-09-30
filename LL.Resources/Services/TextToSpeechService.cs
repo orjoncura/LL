@@ -43,6 +43,9 @@ public class TextToSpeechService(IConfiguration configuration) : ITextToSpeechSe
         if(lang == LanguageEnum.Spanish)
             code = "es-ES";
 
+        if(lang == LanguageEnum.Albanian)
+            code = "sq-AL";
+
         return code;
     }
 }

@@ -1,8 +1,4 @@
 import { useRef, useState } from "react";
-import Button from 'react-bootstrap/Button';
-import Col from 'react-bootstrap/Col';
-import Row from 'react-bootstrap/Row';
-import Toast from 'react-bootstrap/Toast';
 import "./Toast.css";
 
 interface ToastItem {
@@ -28,13 +24,11 @@ export function useToast() {
 
 
   const ToastContainer = () => (
-    <div className="toast-container">
+    <div className="ll-toast-container">
       {toasts.map((toast) => (
-        <Row key={toast.id}>
-          <Toast>
-            <Toast.Body>{toast.message}</Toast.Body>
-          </Toast>
-        </Row>
+        <div key={toast.id} className="ll-toast" role="status">
+          {toast.message}
+        </div>
       ))}
     </div>
   );

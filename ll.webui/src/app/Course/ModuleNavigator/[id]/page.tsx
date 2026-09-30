@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { GetModulesByCourseId } from '@/utils/Controllers/CourseController'
+import { GetCourseById, GetModulesByCourseId } from '@/utils/Controllers/CourseController'
+import { isCourseStillGenerating } from '@/utils/Course/courseGeneration'
 import { ModuleViewModel} from '@/utils/Models/models';
 import { useParams } from 'next/navigation'
 import { useRouter } from 'next/navigation';
@@ -17,37 +17,70 @@ import './page.css';
 export default function ModuleNavigator() {
   const [modules, setModules] = useState<ModuleViewModel[]>([]);
   const [loading, setLoading] = useState(false);
+  const [stillPreparing, setStillPreparing] = useState(false);
   const params = useParams<{ id: string; }>()
   const router = useRouter();
   const completedCount = modules.filter(m => m.completed).length;
   const totalCount = modules.length;
-  const progressPercentage = (completedCount / totalCount) * 100;
+  const progressPercentage = totalCount === 0 ? 0 : (completedCount / totalCount) * 100;
   const nextModule = modules.find(m => !m.completed);
 
-  let hasFetchedData = false;
-
   useEffect(() => {
+    let cancelled = false;
+    let intervalId = 0;
 
-    if(hasFetchedData == false){
-      hasFetchedData = true;
+    const stopPolling = () => {
+      if (intervalId) {
+        window.clearInterval(intervalId);
+        intervalId = 0;
+      }
+    };
 
-      setLoading(true);
+    const loadModules = (showSpinner: boolean) => {
+      if (showSpinner)
+        setLoading(true);
 
-      GetModulesByCourseId(params.id)
-      .then((moduleViewModel: ModuleViewModel[]) => {
+      Promise.all([
+        GetModulesByCourseId(params.id),
+        GetCourseById(params.id),
+      ])
+        .then(([moduleViewModel, course]) => {
+          if (cancelled)
+            return;
 
-        if(moduleViewModel == null || moduleViewModel.length == 0)
-          return;
+          if (!course) {
+            setStillPreparing(false);
+            stopPolling();
+          } else {
+            const generating = isCourseStillGenerating(course);
+            setStillPreparing(generating);
+            if (!generating)
+              stopPolling();
+          }
 
-        const unique = moduleViewModel.filter((val, id, array) => {
-          return array.indexOf(val) == id;  
+          if (moduleViewModel != null) {
+            setModules(current => {
+              if (moduleViewModel.length === 0 && current.length > 0)
+                return current;
+
+              return moduleViewModel;
+            });
+          }
+        })
+        .finally(() => {
+          if (!cancelled && showSpinner)
+            setLoading(false);
         });
+    };
 
-        setModules(unique)
+    loadModules(true);
+    intervalId = window.setInterval(() => loadModules(false), 4000);
 
-      }).finally(() => setLoading(false));
-    }
-  }, []);
+    return () => {
+      cancelled = true;
+      stopPolling();
+    };
+  }, [params.id]);
 
   const navigateToModule = async (mod: ModuleViewModel) => {
       
@@ -71,12 +104,14 @@ export default function ModuleNavigator() {
           <div className="header">
             <h1 className="title">Learning Path</h1>
             <p className="subtitle">Master the fundamentals through structured practice</p>
+            {stillPreparing && (
+              <p className="preparing-note">More parts are still being prepared.</p>
+            )}
 
             {/* Progress Overview */}
             <div className="progress-card">
               <div className="progress-header">
-                <span className="progress-label">Overall Progress</span>
-                <span className="progress-count">{completedCount} of {totalCount} completed</span>
+                <span className="progress-label">In Progress</span>
               </div>
               <div className="progress-bar-container">
                 <div
@@ -91,7 +126,6 @@ export default function ModuleNavigator() {
           <div className="module-list">
             {modules.map((module) => {
               const Icon = module.typeId == 1 ? BookOpen : Dumbbell;
-              const label = module.typeId == 1 ? 'Flashcards' : 'Exercises';
 
               return (
                 <div
@@ -113,7 +147,7 @@ export default function ModuleNavigator() {
                       <div className="module-title-row">
                         <Icon size={16} color={module.completed ? 'var(--color-primary)' : 'var(--color-text-disabled)'} />
                         <h3 className={`module-title ${module.completed ? 'completed' : 'incomplete'}`}>
-                          {label}: {module.title}
+                          {module.title}
                         </h3>
                       </div>
                       <p className="module-status">
@@ -170,7 +204,7 @@ export default function ModuleNavigator() {
           )}
 
           {/* Completion Message */}
-          {completedCount === totalCount && (
+          {totalCount > 0 && completedCount === totalCount && (
             <div className="completion-card">
               <div className="completion-icon">
                 <CheckCircle2 size={40} />

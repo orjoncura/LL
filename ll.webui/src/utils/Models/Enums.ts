@@ -1,7 +1,8 @@
 export enum LanguageEnum
 {
     English = 1,
-    Spanish = 2
+    Spanish = 2,
+    Albanian = 3
 }
 
 export enum ImportanceRatingEnum

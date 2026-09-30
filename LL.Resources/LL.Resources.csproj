@@ -12,6 +12,7 @@
 
     <ItemGroup>
       <EmbeddedResource Include="Scripts\TextToSpeech.py" />
+      <EmbeddedResource Include="Scripts\Transcribe.py" />
     </ItemGroup>
 
     <ItemGroup>

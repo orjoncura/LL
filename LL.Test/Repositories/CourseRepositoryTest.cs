@@ -121,4 +121,50 @@ public class CourseRepositoryTest
         Assert.True(withModules.HasModules);
         Assert.Equal("Ready", withModules.Status);
     }
+
+    [Fact]
+    public void GetByIdForUser_ShouldReturnStatusOnlyForTheOwner()
+    {
+        var courseId = _courseRepository.Insert(
+            "Owned course",
+            $"owned-{Guid.NewGuid():N}",
+            (int)LanguageEnum.Spanish,
+            (int)LanguageEnum.English,
+            1);
+        _moduleRepository.Insert(courseId, "Key Words", (int)ModuleTypeEnum.Multiselect, 1, true, 1);
+        var encryptedId = _encryptionService.Encrypt(courseId);
+
+        var owned = _courseRepository.GetByIdForUser(encryptedId, 1);
+        var otherUser = _courseRepository.GetByIdForUser(encryptedId, 2);
+
+        Assert.NotNull(owned);
+        Assert.True(owned.HasModules);
+        Assert.Equal("Ready", owned.Status);
+        Assert.False(owned.IsCompleted);
+        Assert.Null(otherUser);
+    }
+
+    [Fact]
+    public void GetCoursesByUserId_ShouldExcludeCoursesInAnotherLanguagePair()
+    {
+        var userId = 1;
+        var matchingId = _courseRepository.Insert(
+            "Spanish course",
+            $"spanish-{Guid.NewGuid():N}",
+            (int)LanguageEnum.Spanish,
+            (int)LanguageEnum.English,
+            userId);
+        var otherId = _courseRepository.Insert(
+            "Albanian course",
+            $"albanian-{Guid.NewGuid():N}",
+            (int)LanguageEnum.Albanian,
+            (int)LanguageEnum.English,
+            userId);
+
+        var courses = _courseRepository.GetCoursesByUserId(userId);
+        var courseIds = courses.Select(c => _encryptionService.Decrypt(c.Id)).ToList();
+
+        Assert.Contains(matchingId, courseIds);
+        Assert.DoesNotContain(otherId, courseIds);
+    }
 }

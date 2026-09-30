@@ -5,11 +5,16 @@ import { Plus, Send } from 'lucide-react';
 import Navbar from '@/components/Navbar/Navbar';
 import FeedbackView from '@/components/Feedback/FeedbackView';
 
-import { CourseRequestModel, CourseViewModel, VideoInfo } from '@/utils/Models/models';
+import { CourseRequestModel, CourseViewModel, CreatedModuleViewModel, VideoInfo } from '@/utils/Models/models';
 import { LanguageEnum } from '@/utils/Models/Enums';
-import { SendLocalNotifications } from '@/utils/System/Notification'
-import { useToast } from '@/components/Toast/Toast'; 
-import { GetCourses, Create } from '@/utils/Controllers/CourseController'
+import { useToast } from '@/components/Toast/Toast';
+import {
+  firstExerciseReadyMessage,
+  readCourseIds,
+  signalCourseGenerationStarted,
+  writeCourseIds,
+} from '@/utils/Course/courseGeneration'
+import { GetCourses, Create, GetSentenceGroups, CreateExercises } from '@/utils/Controllers/CourseController'
 import { useRouter } from 'next/navigation';
 
 import '@/components/Feedback/FeedbackView.css'; 
@@ -24,8 +29,10 @@ export default function CreateCourse() {
   const [fbBody, setfbhBody] = useState('');
   const [url, setURL] = useState<string>('');   
   const [courseTitle, setCourseTitle] = useState<string>('');   
-  const [courseText, setCourseText] = useState<string>('');   
+  const [courseText, setCourseText] = useState<string>('');
+  const [modules, setModules] = useState<CreatedModuleViewModel[]>([]);
   const { showToast, ToastContainer } = useToast();
+  const aliveRef = useRef(true);
 
   const router = useRouter();
 
@@ -59,6 +66,13 @@ export default function CreateCourse() {
 
   let hasFetchedData = false;
   
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
+
   useEffect(() => {
 
     if(hasFetchedData == false){
@@ -122,15 +136,68 @@ const handleSubmit = async () => {
     setCourseText("");
     setURL("");
     setCourseTitle("");
+    setModules([]);
     setLoading(false);
 
-    // Course is inserted immediately on the server; refresh suggestions shortly after.
-    window.setTimeout(refreshRecentCourses, 1500);
+    signalCourseGenerationStarted();
 
     Create(courseRequestModel)
-      .then((isSuccessful) => {
-        if (isSuccessful)
-          SendLocalNotifications("Your new lesson is ready!!", "Please go to courses to start learning!");
+      .then(async (courseId) => {
+        if (!courseId)
+          throw new Error("Course creation failed");
+
+        refreshRecentCourses();
+        const outline = await GetSentenceGroups(courseId);
+        if (!outline)
+          throw new Error("Course creation failed");
+
+        const collected: CreatedModuleViewModel[] = [];
+        let announcedReady = false;
+        const announceFirstModule = () => {
+          if (announcedReady || collected.length === 0)
+            return;
+
+          announcedReady = true;
+          showToast(firstExerciseReadyMessage(fetchedTitle));
+          const announced = readCourseIds('announced');
+          announced.add(courseId);
+          writeCourseIds('announced', announced);
+        };
+
+        if (outline.keyWords) {
+          collected.push(outline.keyWords);
+          if (aliveRef.current)
+            setModules([...collected]);
+          announceFirstModule();
+        }
+
+        const groups = outline.groups ?? [];
+        for (let i = 0; i < groups.length; i++) {
+          const created = await CreateExercises({
+            courseId,
+            sentences: groups[i].sentences ?? [],
+            words: groups[i].words ?? [],
+            part: i + 1,
+            isLast: i === groups.length - 1,
+          });
+
+          if (!created)
+            throw new Error("Course creation failed");
+
+          if (created.flashcards)
+            collected.push(created.flashcards);
+          if (created.exercises)
+            collected.push(created.exercises);
+
+          if (!created.flashcards && !created.exercises)
+            continue;
+
+          if (aliveRef.current)
+            setModules([...collected]);
+
+          announceFirstModule();
+        }
+
         refreshRecentCourses();
       })
       .catch((error: any) => {
@@ -169,7 +236,7 @@ const handleSubmit = async () => {
   };
 
   const navigateToCourse = async (course: CourseViewModel) => {
-    if (course.status === 'InProgress' || course.status === 'Failed' || course.hasModules === false)
+    if (course.status === 'Failed')
       return;
 
     localStorage.setItem("SelectedCourse", (course.text || '').substring(0, 300));
@@ -236,6 +303,28 @@ const handleSubmit = async () => {
                 style={{ borderRadius: '16px', boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)' }}
                 allowFullScreen
               ></iframe>
+            </div>
+          )}
+
+          {modules.length > 0 && (
+            <div className="module-preview-list">
+              {modules.map((module) => (
+                <section key={module.id} className="module-preview">
+                  <h2 className="module-preview-title">{module.title}</h2>
+                  <ul className="exercise-list">
+                    {(module.words ?? []).map((word) => (
+                      <li key={word.id} className="exercise-list-item">
+                        {word.name}
+                      </li>
+                    ))}
+                    {(module.exercises ?? []).map((exercise, index) => (
+                      <li key={`${module.id}-exercise-${index}`} className="exercise-list-item">
+                        {exercise.original}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
           )}
 

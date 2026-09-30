@@ -5,6 +5,8 @@ public class CourseViewModel
     public string Id { get; set; } 
     public string Title { get; set; } = string.Empty;
     public string Text { get; set; } = string.Empty;
+    public int LanguageFromId { get; set; }
+    public int LanguageToId { get; set; }
     public bool IsCompleted { get; set; }
     public bool HasModules { get; set; }
     /// <summary>Ready | InProgress | Failed</summary>

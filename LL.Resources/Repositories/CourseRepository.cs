@@ -1,3 +1,4 @@
+using LL.Core.Enums;
 using LL.Core.Interfaces.Extensions;
 using LL.Resources.Contexts;
 using LL.Core.Interfaces.Repositories;
@@ -104,8 +105,19 @@ public class CourseRepository(AppDbContext db, IEncryptionService encryptionServ
     }
     public List<CourseViewModel> GetCoursesByUserId(int userId)
     {
+         var user = db.Users.FirstOrDefault(u => u.Id == userId);
+         var languageFromId = user is { LanguageFromId: > 0 }
+             ? user.LanguageFromId
+             : (int)LanguageEnum.Spanish;
+         var languageToId = user is { LanguageToId: > 0 }
+             ? user.LanguageToId
+             : (int)LanguageEnum.English;
+
          var courses = db.Courses
-            .Where(c => c.CreatedById == userId && c.IsActive)
+            .Where(c => c.CreatedById == userId
+                        && c.IsActive
+                        && c.LanguageFromId == languageFromId
+                        && c.LanguageToId == languageToId)
             .OrderByDescending(c => c.CreatedDate)
             .ToList();
 
@@ -119,20 +131,36 @@ public class CourseRepository(AppDbContext db, IEncryptionService encryptionServ
 
          var failureCutoff = DateTime.UtcNow.AddHours(-10);
 
-         return courses.Select(c =>
-         {
-             var viewModel = DataFactory.Convert(encryptionService.Encrypt(c.Id), c);
-             viewModel.HasModules = coursesWithModules.Contains(c.Id);
+         return courses.Select(c => WithStatus(c, coursesWithModules.Contains(c.Id), failureCutoff)).ToList();
+    }
 
-             if (viewModel.HasModules)
-                 viewModel.Status = "Ready";
-             else if (ToUtc(c.CreatedDate) <= failureCutoff)
-                 viewModel.Status = "Failed";
-             else
-                 viewModel.Status = "InProgress";
+    public CourseViewModel? GetByIdForUser(string encryptedId, int userId)
+    {
+        var course = db.Courses.SingleOrDefault(c =>
+            c.Id == encryptionService.Decrypt(encryptedId)
+            && c.IsActive
+            && c.CreatedById == userId);
 
-             return viewModel;
-         }).ToList();
+        if (course == null)
+            return null;
+
+        var hasModules = db.Modules.Any(m => m.CourseId == course.Id && m.IsActive);
+        return WithStatus(course, hasModules, DateTime.UtcNow.AddHours(-10));
+    }
+
+    private CourseViewModel WithStatus(Course course, bool hasModules, DateTime failureCutoff)
+    {
+        var viewModel = DataFactory.Convert(encryptionService.Encrypt(course.Id), course);
+        viewModel.HasModules = hasModules;
+
+        if (hasModules)
+            viewModel.Status = "Ready";
+        else if (ToUtc(course.CreatedDate) <= failureCutoff)
+            viewModel.Status = "Failed";
+        else
+            viewModel.Status = "InProgress";
+
+        return viewModel;
     }
 
     private static DateTime ToUtc(DateTime value) =>
