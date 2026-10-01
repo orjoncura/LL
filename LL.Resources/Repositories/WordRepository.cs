@@ -39,6 +39,60 @@ public class WordRepository(AppDbContext db,
         
         return words;
     }
+
+    public void ApplyTargetTranslations(List<WordViewModel> words, int sourceLanguageId, int targetLanguageId)
+    {
+        if (words.Count == 0 || sourceLanguageId == targetLanguageId || targetLanguageId <= 0)
+            return;
+
+        var bySourceGloss = TargetWordsBySourceGloss(sourceLanguageId, targetLanguageId);
+
+        foreach (var word in words)
+        {
+            var key = word.Name.Trim().ToLowerInvariant();
+            if (bySourceGloss.TryGetValue(key, out var targetWord))
+                word.Translation = targetWord;
+            else if (TranslationMatchesDefinition(word))
+                word.Translation = string.Empty;
+        }
+    }
+
+    private Dictionary<string, string> TargetWordsBySourceGloss(int sourceLanguageId, int targetLanguageId)
+    {
+        var links = db.WordLinks
+            .AsNoTracking()
+            .Where(wl => wl.IsActive
+                && wl.LanguageId == sourceLanguageId
+                && wl.Word.IsActive
+                && wl.Word.LanguageId == targetLanguageId)
+            .Select(wl => new { wl.Value, wl.Word.Name })
+            .ToList();
+
+        var bySourceGloss = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var link in links)
+        {
+            foreach (var gloss in link.Value.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (gloss.Length == 0 || bySourceGloss.ContainsKey(gloss))
+                    continue;
+
+                bySourceGloss[gloss] = link.Name;
+            }
+        }
+
+        return bySourceGloss;
+    }
+
+    private static bool TranslationMatchesDefinition(WordViewModel word)
+    {
+        if (string.IsNullOrWhiteSpace(word.Translation) || word.Meanings == null)
+            return false;
+
+        return word.Meanings.Any(meaning =>
+            meaning.Definitions.Any(definition =>
+                string.Equals(definition, word.Translation, StringComparison.OrdinalIgnoreCase)));
+    }
+
     public List<WordViewModel> GetKeyWords(int languageId)
     {
         var words = db.WordLinks
@@ -73,9 +127,20 @@ public class WordRepository(AppDbContext db,
         
         if (word == null)
         {
+            byte[] audio = [];
+            try
+            {
+                audio = textToSpeechService.CreateAudio(name, (LanguageEnum)languageId) ?? [];
+            }
+            catch
+            {
+                // Pronunciation audio is optional. A speech-service failure should still save the word.
+                audio = [];
+            }
+
             var blob = new Blob()
             {
-                Content = textToSpeechService.CreateAudio(name, (LanguageEnum)languageId)
+                Content = audio
             };
             
             db.Add(blob);
@@ -119,6 +184,16 @@ public class WordRepository(AppDbContext db,
             .Include(w => w.Word.WordMeanings)
             .ThenInclude(w => w.Type)
             .ToList().Select(wl => DataFactory.Convert(encryptionService.Encrypt(wl.WordId), wl)).ToList();
+
+        var languages = (
+            from module in db.Modules.AsNoTracking()
+            join course in db.Courses.AsNoTracking() on module.CourseId equals course.Id
+            where module.Id == moduleId
+            select new { course.LanguageFromId, course.LanguageToId }
+        ).FirstOrDefault();
+
+        if (languages != null)
+            ApplyTargetTranslations(words, languages.LanguageFromId, languages.LanguageToId);
         
         return words;
     }

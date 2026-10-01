@@ -16,6 +16,8 @@ public class CourseServiceTest
     private readonly ICourseService _courseService;
     private readonly ICourseRepository _courseRepository;
     private readonly IModuleRepository _moduleRepository;
+    private readonly Mock<IAgentService> _mockAgentService;
+    private readonly Mock<ITextToSpeechService> _mockTextToSpeechService;
 
     public CourseServiceTest()
     { 
@@ -29,14 +31,14 @@ public class CourseServiceTest
         services.RemoveAll<IConfiguration>();
         services.AddSingleton(mockConfiguration.Object);
         
-        var mockAgentService = new Mock<IAgentService>();
-        mockAgentService.Setup(service => service.Run(It.IsAny<string>()))
+        _mockAgentService = new Mock<IAgentService>();
+        _mockAgentService.Setup(service => service.Run(It.IsAny<string>()))
             .ReturnsAsync((string prompt) => prompt.Contains("\"Original\"")
                 ? "[{\"Original\":\"Creo en los milagros\",\"Translated\":\"I believe in miracles\",\"Extra\":\"yesterday\"}]"
                 : "[{\"Word\":\"Creo\",\"Translation\":\"I believe\",\"Definition\":\"to think\",\"PartOfSpeech\":\"Verb\",\"Importance\":1}]");
         
-        var mockTextToSpeechService = new Mock<ITextToSpeechService>();
-        mockTextToSpeechService.Setup(service => service.CreateAudio(It.IsAny<string>(), It.IsAny<LanguageEnum>()))
+        _mockTextToSpeechService = new Mock<ITextToSpeechService>();
+        _mockTextToSpeechService.Setup(service => service.CreateAudio(It.IsAny<string>(), It.IsAny<LanguageEnum>()))
             .Returns([]);
         
         var mockTranscriptionService = new Mock<ITranscriptionService>();
@@ -46,8 +48,8 @@ public class CourseServiceTest
         services.RemoveAll<IAgentService>();
         services.RemoveAll<ITextToSpeechService>();
         services.RemoveAll<ITranscriptionService>();
-        services.AddTransient(_ => mockAgentService.Object);
-        services.AddTransient(_ => mockTextToSpeechService.Object);
+        services.AddTransient(_ => _mockAgentService.Object);
+        services.AddTransient(_ => _mockTextToSpeechService.Object);
         services.AddTransient(_ => mockTranscriptionService.Object);
 
         var serviceProvider = services.BuildServiceProvider();
@@ -78,7 +80,7 @@ public class CourseServiceTest
         var flashcards = new List<LL.Core.Models.ViewModels.WordViewModel>();
         for (int i = 0; i < groups.Groups.Count; i++)
         {
-            var created = await _courseService.CreateExercises(new CreateExercisesRequest
+            var created = await _courseService.CreateModules(new CreateModulesRequest
             {
                 CourseId = courseId!,
                 Sentences = groups.Groups[i].Sentences,
@@ -88,10 +90,13 @@ public class CourseServiceTest
             }, 1);
 
             Assert.NotNull(created);
-            if (created.Exercises != null)
-                exercises.AddRange(created.Exercises.Exercises);
-            if (created.Flashcards != null)
-                flashcards.AddRange(created.Flashcards.Words);
+            foreach (var module in created)
+            {
+                if (module.TypeId == (int)ModuleTypeEnum.Exercises)
+                    exercises.AddRange(module.Exercises);
+                if (module.TypeId == (int)ModuleTypeEnum.Flashcards)
+                    flashcards.AddRange(module.Words);
+            }
         }
 
         Assert.NotEmpty(exercises);
@@ -101,6 +106,50 @@ public class CourseServiceTest
         Assert.Contains(modules, m => m.TypeId == (int)ModuleTypeEnum.Flashcards);
         Assert.Contains(modules, m => m.TypeId == (int)ModuleTypeEnum.Exercises);
         Assert.True(createdCourse.IsCompleted);
+    }
+
+    [Fact]
+    public async Task CreateModules_ShouldKeepFlashcardsWhenSpeechFails()
+    {
+        var word = $"palabra-{Guid.NewGuid():N}";
+        _mockTextToSpeechService.Setup(service => service.CreateAudio(It.IsAny<string>(), It.IsAny<LanguageEnum>()))
+            .Throws(new InvalidOperationException("speech unavailable"));
+        _mockAgentService.Setup(service => service.Run(It.IsAny<string>()))
+            .ReturnsAsync((string prompt) => prompt.Contains("\"Original\"")
+                ? "[{\"Original\":\"Creo en los milagros\",\"Translated\":\"I believe in miracles\",\"Extra\":\"yesterday\"}]"
+                : "[{"
+                  + $"\"Word\":\"{word}\","
+                  + "\"Translation\":\"word\","
+                  + "\"Definition\":\"a word\","
+                  + "\"PartOfSpeech\":\"Noun\","
+                  + "\"Importance\":2}]");
+
+        var courseRequest = new CourseRequestModel()
+        {
+            Title = $"SpeechFail-{Guid.NewGuid():N}",
+            LanguageFromId = (int)LanguageEnum.Spanish,
+            LanguageToId = (int)LanguageEnum.English,
+            Text = "Creo en los milagros desde que te vi"
+        };
+
+        var courseId = await _courseService.CreateCourse(courseRequest, 1);
+        Assert.False(string.IsNullOrWhiteSpace(courseId));
+
+        var groups = _courseService.GetSentenceGroups(courseId!, 1);
+        Assert.NotNull(groups);
+        var created = await _courseService.CreateModules(new CreateModulesRequest
+        {
+            CourseId = courseId!,
+            Sentences = groups!.Groups[0].Sentences,
+            Words = groups.Groups[0].Words,
+            Part = 1,
+            IsLast = true
+        }, 1);
+
+        Assert.NotNull(created);
+        Assert.Contains(created, module =>
+            module.TypeId == (int)ModuleTypeEnum.Flashcards
+            && module.Words.Any(card => card.Name == word));
     }
 
     [Fact]

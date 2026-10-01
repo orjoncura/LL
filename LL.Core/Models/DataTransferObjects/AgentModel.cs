@@ -8,8 +8,6 @@ public class AgentModel
     
     public string LocalModelName { get; set; } = string.Empty;
     
-    public string OfflineModelName { get; set; } = string.Empty;
-    
     public string Mode { get; set; } = string.Empty;
 
     public AgentModel(
@@ -22,7 +20,6 @@ public class AgentModel
         GeminiAPI = geminiAPI;
         LLamaModeLocation = llamaModeLocation;
         LocalModelName = localModelName;
-        OfflineModelName = offlineModelName;
         Mode =  mode.Trim().ToLowerInvariant();
     }
 }

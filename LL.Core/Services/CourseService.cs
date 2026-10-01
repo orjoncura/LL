@@ -70,6 +70,7 @@ public class CourseService(
         List<SentenceGroupResult> sentenceGroupResults = ProcessText(course.Text ?? string.Empty);
         var words = sentenceGroupResults.SelectMany(group => group.Words).ToList();
         var dbWords = wordRepository.GetRangeByText(words, course.LanguageFromId, userId);
+        wordRepository.ApplyTargetTranslations(dbWords, course.LanguageFromId, course.LanguageToId);
         var keyWords = CreateKeyWordModule(dbWords, id, userId);
 
         if (sentenceGroupResults.Count == 0)
@@ -82,7 +83,7 @@ public class CourseService(
         };
     }
 
-    public async Task<CreateExercisesResponse?> CreateExercises(CreateExercisesRequest request, int userId)
+    public async Task<List<CreatedModuleViewModel>?> CreateModules(CreateModulesRequest request, int userId)
     {
         var course = courseRepository.GetByIdForUser(request.CourseId, userId);
         if (course == null)
@@ -94,6 +95,7 @@ public class CourseService(
         request.Words ??= [];
         request.Sentences ??= [];
         var dbWords = wordRepository.GetRangeByText(request.Words, course.LanguageFromId, userId);
+        wordRepository.ApplyTargetTranslations(dbWords, course.LanguageFromId, course.LanguageToId);
 
         var flashcards = await CreateFlashcardModule(
             courseId,
@@ -123,11 +125,13 @@ public class CourseService(
                 courseRepository.MarkCourseAsCompleted(courseId);
         }
 
-        return new CreateExercisesResponse
-        {
-            Flashcards = flashcards,
-            Exercises = exercises
-        };
+        var modules = new List<CreatedModuleViewModel>();
+        if (flashcards != null)
+            modules.Add(flashcards);
+        if (exercises != null)
+            modules.Add(exercises);
+
+        return modules;
     }
     
     private List<SentenceGroupResult> ProcessText(string plainText)
@@ -236,59 +240,83 @@ public class CourseService(
     {
         try
         {
-        var formattedItems = string.Join(",", words.Where(n => dbWords.Any(w => w.Name == n) == false)
-            .Select(item => $"{item}").ToList());
-        
-        //Create the prompt and ask the agent to create a CourseWordsModel for the new words.
-        //Safely extract the list of CourseWordsModel from JSON, that is returned by the agent.
-        var prompt = PromptFactory.CreateCourseWordsPrompt(formattedItems, fromId, toId);
-        var response = await agentService.Run(prompt);
-        var extractedModels = !string.IsNullOrEmpty(response) ? JsonHelper.Extract<List<CourseWordsModel>>(response) ?? [] : [];
-        var flashcardWords = new List<WordViewModel>();
-        
-        string title = "Flashcards" + moduleTitleSuffix;
-        int flashcardModuleId = moduleRepository.Insert(courseId, title, (int)ModuleTypeEnum.Flashcards, sequence, sequence == 2, userId);
-
-        foreach (var courseWord in extractedModels)
-        {
-            WordShort wordShort = wordRepository.Insert(courseWord.Word, fromId, userId);
-
-            courseWordRepository.Insert(wordShort.Id, flashcardModuleId, courseWord.Importance, userId);
-            wordLinkRepository.Insert(wordShort.Id, courseWord.Translation, fromId, toId, userId);
-
-            MeaningShort meaning = new MeaningShort
-            {
-                Definitions = new List<string>()
-                {
-                    courseWord.Definition
-                },
-                Type = courseWord.PartOfSpeech
-            };
-
-            flashcardWords.Add(new WordViewModel(encryptionService.Encrypt(wordShort.Id), wordShort, courseWord.Translation)
-            {
-                ImportanceRatingId = courseWord.Importance,
-                Meanings = [meaning]
-            });
-
-            if (wordMeaningRepository.GetByWordId(wordShort.Id) == null)
-            {
-                // `true` for case-insensitive parsing
-                if (!Enum.TryParse(meaning.Type, true, out WordTypeEnum parsedValue)) 
-                    continue;
-
-                int wordMeaningId = wordMeaningRepository
-                    .Insert(wordShort.Id, (int)parsedValue, userId);
-
-                meaning.Definitions.ForEach(d => wordDefinitionRepository.Insert(d, wordMeaningId, userId));
-            }
-        }
-        
-        //Create a course words model for the remaining words, we will skip the keywords because they were inserted earlier.
+        var newWordNames = words.Where(n => dbWords.Any(w => w.Name == n) == false).ToList();
         var existingWords = dbWords
             .Where(w => words.Contains(w.Name) && w.ImportanceRatingId != (int)ImportanceRatingEnum.High)
             .ToList();
+
+        var extractedModels = new List<CourseWordsModel>();
+        if (newWordNames.Count > 0)
+        {
+            try
+            {
+                var formattedItems = string.Join(",", newWordNames);
+                var prompt = PromptFactory.CreateCourseWordsPrompt(formattedItems, fromId, toId);
+                var response = await agentService.Run(prompt);
+                extractedModels = !string.IsNullOrEmpty(response)
+                    ? JsonHelper.Extract<List<CourseWordsModel>>(response) ?? []
+                    : [];
+            }
+            catch (Exception ex)
+            {
+                appMonitoringService.ExportError(ex, new Dictionary<string, object>
+                {
+                    ["courseId"] = courseId,
+                    ["module"] = "Flashcards" + moduleTitleSuffix
+                });
+            }
+        }
+
+        var prepared = new List<(int WordId, int Importance, WordViewModel ViewModel)>();
+        foreach (var courseWord in extractedModels)
+        {
+            try
+            {
+                WordShort wordShort = wordRepository.Insert(courseWord.Word, fromId, userId);
+                wordLinkRepository.Insert(wordShort.Id, courseWord.Translation, fromId, toId, userId);
+
+                MeaningShort meaning = new MeaningShort
+                {
+                    Definitions = new List<string>() { courseWord.Definition },
+                    Type = courseWord.PartOfSpeech
+                };
+
+                if (wordMeaningRepository.GetByWordId(wordShort.Id) == null
+                    && Enum.TryParse(meaning.Type, true, out WordTypeEnum parsedValue))
+                {
+                    int wordMeaningId = wordMeaningRepository.Insert(wordShort.Id, (int)parsedValue, userId);
+                    meaning.Definitions.ForEach(d => wordDefinitionRepository.Insert(d, wordMeaningId, userId));
+                }
+
+                prepared.Add((wordShort.Id, courseWord.Importance, new WordViewModel(
+                    encryptionService.Encrypt(wordShort.Id), wordShort, courseWord.Translation)
+                {
+                    ImportanceRatingId = courseWord.Importance,
+                    Meanings = [meaning]
+                }));
+            }
+            catch (Exception ex)
+            {
+                appMonitoringService.ExportError(ex, new Dictionary<string, object>
+                {
+                    ["courseId"] = courseId,
+                    ["module"] = "Flashcards" + moduleTitleSuffix,
+                    ["word"] = courseWord.Word ?? string.Empty
+                });
+            }
+        }
+
+        if (prepared.Count == 0 && existingWords.Count == 0)
+            return null;
+
+        string title = "Flashcards" + moduleTitleSuffix;
+        int flashcardModuleId = moduleRepository.Insert(courseId, title, (int)ModuleTypeEnum.Flashcards, sequence, sequence == 2, userId);
+
+        foreach (var item in prepared)
+            courseWordRepository.Insert(item.WordId, flashcardModuleId, item.Importance, userId);
+
         existingWords.ForEach(w => courseWordRepository.Insert(w.Id, flashcardModuleId, (int)ImportanceRatingEnum.Medium, userId));
+        var flashcardWords = prepared.Select(item => item.ViewModel).ToList();
         flashcardWords.AddRange(existingWords);
 
         return new CreatedModuleViewModel

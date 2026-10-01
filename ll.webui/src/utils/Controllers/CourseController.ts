@@ -7,8 +7,8 @@ import
    CourseViewModel, 
    ExerciseViewModel,
    SentenceGroupsResponse,
-   CreateExercisesResponse,
-   CreateExercisesRequest,
+   CreatedModuleViewModel,
+   CreateModulesRequest,
    ModuleViewModel, 
    DeleteCourseWordModel,
    SetWordDifficultyModel, 
@@ -38,8 +38,8 @@ export async function GetSentenceGroups(courseId: string): Promise<SentenceGroup
     return response;
 }
 
-export async function CreateExercises(request: CreateExercisesRequest): Promise<CreateExercisesResponse | null> {
-    const response = await POST<CreateExercisesResponse>('/Course/CreateExercises', JSON.stringify(request));
+export async function CreateModules(request: CreateModulesRequest): Promise<CreatedModuleViewModel[] | null> {
+    const response = await POST<CreatedModuleViewModel[]>('/Course/CreateModules', JSON.stringify(request));
     if (!response)
         return null;
 

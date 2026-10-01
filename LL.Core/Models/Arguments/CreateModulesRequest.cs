@@ -1,6 +1,6 @@
 namespace LL.Core.Models.Arguments;
 
-public class CreateExercisesRequest
+public class CreateModulesRequest
 {
     public string CourseId { get; set; } = string.Empty;
     public List<string> Sentences { get; set; } = [];

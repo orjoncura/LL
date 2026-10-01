@@ -123,12 +123,7 @@ export interface SentenceGroupsResponse {
   groups: SentenceGroupResult[];
 }
 
-export interface CreateExercisesResponse {
-  flashcards?: CreatedModuleViewModel | null;
-  exercises?: CreatedModuleViewModel | null;
-}
-
-export interface CreateExercisesRequest {
+export interface CreateModulesRequest {
   courseId: string;
   sentences: string[];
   words: string[];

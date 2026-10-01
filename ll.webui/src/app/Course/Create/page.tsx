@@ -14,7 +14,7 @@ import {
   signalCourseGenerationStarted,
   writeCourseIds,
 } from '@/utils/Course/courseGeneration'
-import { GetCourses, Create, GetSentenceGroups, CreateExercises } from '@/utils/Controllers/CourseController'
+import { GetCourses, Create, GetSentenceGroups, CreateModules } from '@/utils/Controllers/CourseController'
 import { useRouter } from 'next/navigation';
 
 import '@/components/Feedback/FeedbackView.css'; 
@@ -166,14 +166,14 @@ const handleSubmit = async () => {
 
         if (outline.keyWords) {
           collected.push(outline.keyWords);
-          if (aliveRef.current)
-            setModules([...collected]);
           announceFirstModule();
+          if (aliveRef.current && outline.keyWords.id)
+            router.push(`/Course/Multiselect/${outline.keyWords.id}`);
         }
 
         const groups = outline.groups ?? [];
         for (let i = 0; i < groups.length; i++) {
-          const created = await CreateExercises({
+          const created = await CreateModules({
             courseId,
             sentences: groups[i].sentences ?? [],
             words: groups[i].words ?? [],
@@ -184,13 +184,10 @@ const handleSubmit = async () => {
           if (!created)
             throw new Error("Course creation failed");
 
-          if (created.flashcards)
-            collected.push(created.flashcards);
-          if (created.exercises)
-            collected.push(created.exercises);
-
-          if (!created.flashcards && !created.exercises)
+          if (created.length === 0)
             continue;
+
+          collected.push(...created);
 
           if (aliveRef.current)
             setModules([...collected]);
@@ -313,8 +310,11 @@ const handleSubmit = async () => {
                   <h2 className="module-preview-title">{module.title}</h2>
                   <ul className="exercise-list">
                     {(module.words ?? []).map((word) => (
-                      <li key={word.id} className="exercise-list-item">
-                        {word.name}
+                      <li key={word.id} className="exercise-list-item exercise-list-item--word">
+                        <span>{word.name}</span>
+                        {word.translation ? (
+                          <span className="exercise-list-translation">{word.translation}</span>
+                        ) : null}
                       </li>
                     ))}
                     {(module.exercises ?? []).map((exercise, index) => (

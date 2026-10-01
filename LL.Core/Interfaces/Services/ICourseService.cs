@@ -8,6 +8,6 @@ namespace LL.Core.Interfaces.Services
     {
         Task<string?> CreateCourse(CourseRequestModel courseRequest, int userId);
         SentenceGroupsResponse? GetSentenceGroups(string courseId, int userId);
-        Task<CreateExercisesResponse?> CreateExercises(CreateExercisesRequest request, int userId);
+        Task<List<CreatedModuleViewModel>?> CreateModules(CreateModulesRequest request, int userId);
     }
 }

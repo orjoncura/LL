@@ -15,7 +15,7 @@ export default function FlashcardsPage()  {
     const feedbackViewRef = useRef<any>(null); 
     const [wordViewModels, setWordViewModels] = useState<WordViewModel[]>([]);  
     const [selectedCourse, setSelectedCourse] = useState<string>("");    
-    const [showCourse, setShowCourse] = useState(false);
+    const [ready, setReady] = useState(false);
     const [loading, setLoading] = useState(false); 
     const [fbTitle, setfbhTitle] = useState('');
     const [fbBody, setfbhBody] = useState('');
@@ -44,40 +44,42 @@ export default function FlashcardsPage()  {
 
     };
 
-    let hasFetchedData = false;
     useEffect(() => {
+        let cancelled = false;
+        setLoading(true);
 
-        if(hasFetchedData == false){
-            hasFetchedData = true;
+        const text = localStorage.getItem("SelectedCourse") || "";
+        if (text == "")
+            router.push(`/Course/CourseList`);
 
-            setLoading(true);
+        setSelectedCourse(text);
 
-            var text = localStorage.getItem("SelectedCourse") || "";
-            if(text == "") router.push(`/Course/CourseList`);
-
-            setSelectedCourse(text);
-
-            GetCourseWords(params.id)
+        GetCourseWords(params.id)
             .then((words: WordViewModel[]) => {
+                if (cancelled || words == null)
+                    return;
 
-                if(words == null || words.length == 0)
-                return;
-
-                const unique = words.filter((val, id, array) => {
-                return array.indexOf(val) == id;  
-                });
+                const unique = words.filter((word, index, array) =>
+                    array.findIndex(item => item.id === word.id) === index);
 
                 setWordViewModels(unique);
-                setShowCourse(true);
+            })
+            .finally(() => {
+                if (!cancelled) {
+                    setLoading(false);
+                    setReady(true);
+                }
+            });
 
-            }).finally(() => setLoading(false));
-        }
-    }, []);
+        return () => {
+            cancelled = true;
+        };
+    }, [params.id]);
 
     return (
         <div>
             <Navbar /> 
-            {showCourse && (<FlashcardViewer words={wordViewModels} />)}
+            {ready && (<FlashcardViewer words={wordViewModels} />)}
             <FeedbackView ref={feedbackViewRef} title={fbTitle} body={fbBody} onClick={onFeedBackViewClick} />
             {loading && <SpinnerOverlay />}
         </div>

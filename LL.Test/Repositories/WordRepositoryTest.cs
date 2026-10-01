@@ -51,6 +51,17 @@ public class WordRepositoryTest
     }
 
     [Fact]
+    public void Insert_ShouldCreateWordWhenSpeechFails()
+    {
+        _mockTextToSpeechService.Setup(x => x.CreateAudio(It.IsAny<string>(), It.IsAny<LanguageEnum>()))
+            .Throws(new InvalidOperationException("speech unavailable"));
+
+        var word = _wordRepository.Insert($"mute-{Guid.NewGuid():N}", (int)LanguageEnum.Spanish, 1);
+
+        Assert.True(word.Id > 0);
+    }
+
+    [Fact]
     public void GetRangeByText_ShouldReturnMatchingWords()
     {
         var name = $"range-{Guid.NewGuid():N}";
@@ -60,6 +71,23 @@ public class WordRepositoryTest
         var results = _wordRepository.GetRangeByText(new List<string> { name }, (int)LanguageEnum.Spanish, 1);
 
         Assert.Contains(results, w => w.Name == name);
+    }
+
+    [Fact]
+    public void ApplyTargetTranslations_ShouldUseTargetWordInsteadOfDefinition()
+    {
+        var english = $"be-{Guid.NewGuid():N}";
+        var albanian = $"eshte-{Guid.NewGuid():N}";
+        var source = _wordRepository.Insert(english, (int)LanguageEnum.English, 1, (int)ImportanceRatingEnum.High);
+        _wordLinkRepository.Insert(source.Id, "to exist or occur", (int)LanguageEnum.English, (int)LanguageEnum.English, 1);
+        var target = _wordRepository.Insert(albanian, (int)LanguageEnum.Albanian, 1, (int)ImportanceRatingEnum.High);
+        _wordLinkRepository.Insert(target.Id, english, (int)LanguageEnum.Albanian, (int)LanguageEnum.English, 1);
+
+        var words = _wordRepository.GetRangeByText(new List<string> { english }, (int)LanguageEnum.English, 1);
+        _wordRepository.ApplyTargetTranslations(words, (int)LanguageEnum.English, (int)LanguageEnum.Albanian);
+
+        var match = Assert.Single(words, w => w.Name == english);
+        Assert.Equal(albanian, match.Translation);
     }
 
     [Fact]

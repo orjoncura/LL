@@ -13,7 +13,7 @@ public class AgentService(AgentModel agentModel) : IAgentService
         if (Uri.TryCreate(agentModel.LLamaModeLocation, UriKind.Absolute, out var configuredUri))
             return configuredUri;
 
-        return new Uri("http://localhost:11434");
+        return new Uri("http://localhost:11436");
     }
 
     private async Task<string> RunGeminiApi(string input)
@@ -50,10 +50,6 @@ public class AgentService(AgentModel agentModel) : IAgentService
         if (!string.IsNullOrWhiteSpace(agentModel.GeminiAPI))
             return await RunGeminiApi(input);
 
-        var modelName = string.Equals(agentModel.Mode, "offline", StringComparison.OrdinalIgnoreCase)
-            ? agentModel.OfflineModelName
-            : agentModel.LocalModelName;
-
-        return await RunOllama(input, modelName);
+        return await RunOllama(input, agentModel.LocalModelName);
     }
 }

@@ -135,6 +135,19 @@ body:has(.create-page) {
   color: var(--color-text);
 }
 
+.exercise-list-item--word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.exercise-list-translation {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-align: right;
+}
+
 .suggestions-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

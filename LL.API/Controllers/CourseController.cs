@@ -115,21 +115,21 @@ namespace LL.API.Controllers
         }
 
         /// <summary>
-        /// Create the flashcards and exercises for one sentence group.
+        /// Create the modules for one sentence group.
         /// </summary>
-        /// <response code="200">The flashcard and exercise modules created for this group</response>
-        [HttpPost("CreateExercises")]
-        [ProducesResponseType(typeof(CreateExercisesResponse), StatusCodes.Status200OK)]
+        /// <response code="200">The modules created for this group</response>
+        [HttpPost("CreateModules")]
+        [ProducesResponseType(typeof(List<CreatedModuleViewModel>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult> CreateExercises([FromBody] CreateExercisesRequest request)
+        public async Task<ActionResult> CreateModules([FromBody] CreateModulesRequest request)
         {
             try
             {
-                var exercises = await courseService.CreateExercises(request, UserId);
-                if (exercises == null)
+                var modules = await courseService.CreateModules(request, UserId);
+                if (modules == null)
                     return NotFound();
 
-                return Ok(exercises);
+                return Ok(modules);
             }
             catch (Exception ex)
             {
