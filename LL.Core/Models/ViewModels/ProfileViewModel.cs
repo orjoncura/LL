@@ -6,6 +6,12 @@ public class ProfileViewModel
     
     public DateTimeViewModel DateCreated { get; set; }
 
+    public int LanguageFromId { get; set; }
+
+    public int LanguageToId { get; set; }
+
+    public bool HasLanguagePair { get; set; }
+
     public ProfileViewModel()
     {
         

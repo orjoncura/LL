@@ -4,15 +4,17 @@ import React, {useState, useEffect} from 'react';
 import Navbar from '@/components/Navbar/Navbar';
 import SpinnerOverlay from '@/components/Spinner/SpinnerOverlay';
 
-import { LanguageEnum } from '@/utils/Models/Enums';
 import { GetWordsByDifficulty } from '@/utils/Controllers/CourseController'
+import { GetProfileDetails } from '@/utils/Controllers/SecurityController'
 import { WordViewModel } from '@/utils/Models/models';
+import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 
 import './page.css'; 
 
 export default function WordsLearned() {
   
+    const t = useTranslations();
     const [loading, setLoading] = useState(false);
     const params = useParams<{ id: string; }>()
     const [words, setWords] = useState<WordViewModel[]>([]);
@@ -27,7 +29,12 @@ export default function WordsLearned() {
         setLoading(true);
 
         var difficultyId = +params.id;
-        GetWordsByDifficulty(LanguageEnum.Spanish, difficultyId)
+        GetProfileDetails()
+        .then(profile => {
+          if (!profile?.languageToId)
+            return [];
+          return GetWordsByDifficulty(profile.languageToId, difficultyId);
+        })
         .then(words => setWords(Array.isArray(words) ? words : []))
         .finally(() => setLoading(false));
       }
@@ -39,12 +46,12 @@ export default function WordsLearned() {
 
         <div className="container">
           <div className="word-page">
-            <h1 className="title">Vocabulary</h1>
+            <h1 className="title">{t('profile.vocabulary')}</h1>
 
             <div className="frame">
               <div className="grid-header">
-                <div>Word</div>
-                <div>Translation</div>
+                <div>{t('profile.word')}</div>
+                <div>{t('profile.translation')}</div>
               </div>
 
               <div className="word-grid">

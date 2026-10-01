@@ -1,5 +1,5 @@
 import { POST, GET } from '@/utils/Security/httpClient'
-import { LoginModel, TokenViewModel, ConfirmationModel, NewUserModel, ProfileViewModel } from '@/utils/Models/models';
+import { LoginModel, TokenViewModel, ConfirmationModel, NewUserModel, ProfileViewModel, LanguageOptionViewModel, UserLanguageViewModel } from '@/utils/Models/models';
 
 export async function Authenticate(email:string, password:string): Promise<TokenViewModel> {
 
@@ -32,6 +32,22 @@ export async function CompletePasswordReset(data:ConfirmationModel): Promise<boo
 
 export async function GetProfileDetails(): Promise<ProfileViewModel> {
   return await GET<ProfileViewModel>('/Security/GetProfileDetails');
+}
+
+export async function GetLanguages(): Promise<LanguageOptionViewModel[]> {
+  return await GET<LanguageOptionViewModel[]>('/Security/GetLanguages');
+}
+
+export async function GetLanguagePairs(): Promise<UserLanguageViewModel[]> {
+  return await GET<UserLanguageViewModel[]>('/Security/GetLanguagePairs');
+}
+
+export async function AddLanguagePair(languageFromId: number, languageToId: number): Promise<boolean> {
+  return await POST<boolean>('/Security/AddLanguagePair', JSON.stringify({ languageFromId, languageToId }));
+}
+
+export async function ActivateLanguagePair(userLanguageId: number): Promise<boolean> {
+  return await POST<boolean>('/Security/ActivateLanguagePair', JSON.stringify({ userLanguageId }));
 }
 
 export async function LogOut(): Promise<boolean> {

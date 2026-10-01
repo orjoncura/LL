@@ -5,17 +5,19 @@ import Navbar from '@/components/Navbar/Navbar';
 import SpinnerOverlay from '@/components/Spinner/SpinnerOverlay';
 import FeedbackView from '@/components/Feedback/FeedbackView';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 import { GetWordCountByDifficulty} from '@/utils/Controllers/CourseController'
 import { ResetPassword, GetProfileDetails } from '@/utils/Controllers/SecurityController'
 import { ProfileViewModel } from '@/utils/Models/models';
-import { ImportanceRatingEnum, LanguageEnum } from '@/utils/Models/Enums';
+import { ImportanceRatingEnum } from '@/utils/Models/Enums';
 import { IsValidEmail } from "@/utils/Security/Validators";
 
 import './page.css'; 
 
 export default function Overview() {
 
+    const t = useTranslations();
     const [profile, setProfile] = useState<ProfileViewModel | null>(null);  
     const [loading, setLoading] = useState(false);
     const feedbackViewRef = useRef<any>(null); 
@@ -45,15 +47,6 @@ export default function Overview() {
 
         setLoading(true);
 
-        GetWordCountByDifficulty(LanguageEnum.Spanish, ImportanceRatingEnum.Low)
-        .then(wordCount => setEasyWordsLearned(wordCount));
-
-        GetWordCountByDifficulty(LanguageEnum.Spanish, ImportanceRatingEnum.Medium)
-        .then(wordCount => setMediumWordsLearned(wordCount));
-
-        GetWordCountByDifficulty(LanguageEnum.Spanish, ImportanceRatingEnum.High)
-        .then(wordCount => setHardWordsLearned(wordCount));
-
         GetProfileDetails()
         .then((profileViewModel: ProfileViewModel) => {
   
@@ -61,6 +54,15 @@ export default function Overview() {
             return;
   
           setProfile(profileViewModel);
+          const languageId = profileViewModel.languageToId;
+          if (languageId > 0) {
+            GetWordCountByDifficulty(languageId, ImportanceRatingEnum.Low)
+              .then(wordCount => setEasyWordsLearned(wordCount));
+            GetWordCountByDifficulty(languageId, ImportanceRatingEnum.Medium)
+              .then(wordCount => setMediumWordsLearned(wordCount));
+            GetWordCountByDifficulty(languageId, ImportanceRatingEnum.High)
+              .then(wordCount => setHardWordsLearned(wordCount));
+          }
         }).finally(() => {setLoading(false)});
 
       }
@@ -80,19 +82,19 @@ export default function Overview() {
 
                         if(isSuccessfull) {
 
-                            showFeedback("Success", "You will receive an email to confirm your request");
+                            showFeedback(t('common.success'), t('reset.successBody'));
                             
                         }else{
-                            showFeedback("Error", "Something went wrong the request cannot be completed at this time");
+                            showFeedback(t('common.error'), t('common.requestError'));
                         }
                         
                         setLoading(false);
                     }).catch(e => { 
                         setLoading(false); 
-                        showFeedback("Error", "The server was unable to complete your request. Please try again later.");
+                        showFeedback(t('common.error'), t('common.serverError'));
                     });
             }else {
-                showFeedback("Invalid Email", "Please pass a valid email"); 
+                showFeedback(t('reset.invalidEmail'), t('reset.invalidEmailBody')); 
             }
         } catch (error) {
             console.error('Error making API call:', error);
@@ -111,23 +113,26 @@ export default function Overview() {
                   <b className='mainTxt'>{profile?.email}</b>
                   <br></br>
                   <br></br>
-                  <b className='mainTxt'>Joined: {profile?.dateCreated.asString}</b>
+                  <b className='mainTxt'>{t('profile.joined', { date: profile?.dateCreated.asString ?? '' })}</b>
                   <br></br>
                   <br></br>
                 </div> 
-                <button className="mainBtn w-100" onClick={handleSubmit}>Reset Password</button>
+                <div className="profile-actions">
+                  <button className="mainBtn w-100" onClick={handleSubmit}>{t('profile.resetPassword')}</button>
+                  <Link href="/Profile/Languages" className="mainBtn w-100 button-link">{t('profile.languages')}</Link>
+                </div>
               </div>
 
               <div className="words-learned" > 
-                <Link className='mainTxt' href="/Profile/WordsLearned/3"> Easy words learned {easyWordsLearned}</Link>
+                <Link className='mainTxt' href="/Profile/WordsLearned/3"> {t('profile.easy', { count: easyWordsLearned })}</Link>
               </div>
 
               <div className="words-learned" > 
-                <Link className='mainTxt' href="/Profile/WordsLearned/2"> Medium words learned {mediumWordsLearned}</Link>
+                <Link className='mainTxt' href="/Profile/WordsLearned/2"> {t('profile.medium', { count: mediumWordsLearned })}</Link>
               </div>
 
               <div className="words-learned" > 
-                <Link className='mainTxt' href="/Profile/WordsLearned/1"> Hard words learned {hardWordsLearned}</Link>
+                <Link className='mainTxt' href="/Profile/WordsLearned/1"> {t('profile.hard', { count: hardWordsLearned })}</Link>
               </div>
             </div>
         </div>

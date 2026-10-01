@@ -54,12 +54,13 @@ public class WordLinkRepository(AppDbContext db) : IWordLinkRepository
 
             db.Add(wordLink);
             db.SaveChanges();
+            wordLink.Word = db.Words.First(word => word.Id == wordId);
         }
         
         return new WordLinkShort()
         {
             Id = wordLink.Id,
-            Source = DataFactory.Convert(wordLink.Word),
+            Source = DataFactory.Convert(wordLink.Word!),
             Translation = wordLink.Value,
             LanguageId = wordLink.LanguageId
         };

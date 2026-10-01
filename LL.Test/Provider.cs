@@ -32,6 +32,7 @@ public static class Provider
             
         //Repositories
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IUserLanguageRepository, UserLanguageRepository>();
         services.AddScoped<ICourseRepository, CourseRepository>();
         services.AddScoped<IWordRepository, WordRepository>();
         services.AddScoped<IWordLinkRepository, WordLinkRepository>();

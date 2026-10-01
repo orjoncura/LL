@@ -23,6 +23,12 @@
   box-shadow: var(--shadow-md);
 }
 
+.profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .words-learned {
   background: var(--color-surface);
   border: 2px solid var(--color-primary-muted);

@@ -1,6 +1,7 @@
 "use client";
 import React, {useState, useRef} from 'react';
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl';
 import {Button, Col, Container, Form, Row} from "react-bootstrap";
 import { ResetPassword as Reset } from '@/utils/Controllers/SecurityController'
 import {getEnv} from '@/utils/Models/EnvironmentVariables';
@@ -13,6 +14,7 @@ const applicationName = getEnv().Application_Name || '';
 export default function ResetPassword() {
 
     const router = useRouter()
+    const t = useTranslations();
     const [loading, setLoading] = useState(false);
     const feedbackViewRef = useRef<any>(null); 
     const [fbTitle, setfbhTitle] = useState('');
@@ -48,19 +50,19 @@ export default function ResetPassword() {
                                 router.push('/', { scroll: false }); 
                             };
 
-                            showFeedback("Success", "You will receive an email to confirm your request", fun);
+                            showFeedback(t('common.success'), t('reset.successBody'), fun);
                             
                         }else{
-                            showFeedback("Error", "Something went wrong the request cannot be completed at this time");
+                            showFeedback(t('common.error'), t('common.requestError'));
                         }
                         
                         setLoading(false);
                     }).catch(e => { 
                         setLoading(false); 
-                        showFeedback("Error", "The server was unable to complete your request. Please try again later.");
+                        showFeedback(t('common.error'), t('common.serverError'));
                     });
             }else {
-                showFeedback("Invalid Email", "Please pass a valid email"); 
+                showFeedback(t('reset.invalidEmail'), t('reset.invalidEmailBody')); 
             }
         } catch (error) {
             console.error('Error making API call:', error);
@@ -75,14 +77,14 @@ export default function ResetPassword() {
 
                     <Form.Control
                         type="email"
-                        placeholder="Email address"
+                        placeholder={t('reset.email')}
                         className='mainTxt'
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                     />
                     
                     <br/>
-                    <Button variant="success" type="submit" className="mainTxt w-100" onClick={handleSubmit}> Submit </Button>
+                    <Button variant="success" type="submit" className="mainTxt w-100" onClick={handleSubmit}> {t('common.submit')} </Button>
                 </Col>
             </Row>
 

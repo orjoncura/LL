@@ -1,4 +1,5 @@
 import React, { useState, forwardRef, useImperativeHandle } from 'react';
+import { useTranslations } from 'next-intl';
 import './FeedbackView.css';
 
 interface FeedbackViewProps {
@@ -17,7 +18,7 @@ export interface FeedbackViewRef {
 
 const FeedbackView = forwardRef<FeedbackViewRef, FeedbackViewProps>(
   ({ title, body, text, onClick, isVisible = false, showCloseBtn = true }, ref) => {
-
+    const t = useTranslations();
     const [showFeedback, setShowFeedback] = useState(isVisible);
 
     const open = () => {
@@ -44,10 +45,10 @@ const FeedbackView = forwardRef<FeedbackViewRef, FeedbackViewProps>(
               </div>
             </div>
             {onClick && <button className="mainBtn feedback-button" onClick={confirm}>
-              {text || "OK"}
+              {text || t('common.ok')}
             </button>}
             {showCloseBtn && <button className="mainBtn feedback-button" onClick={close}>
-              Close
+              {t('common.close')}
             </button>}
         </div>
     );

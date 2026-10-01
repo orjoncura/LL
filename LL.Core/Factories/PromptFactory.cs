@@ -88,6 +88,51 @@ namespace LL.Core.Factories
             return prompt;
         }
 
+        public static string CreateMissingTranslationsPrompt(IReadOnlyList<string> words, int sourceLanguageId, int targetLanguageId)
+        {
+            string sourceLanguage = Enum.GetName(typeof(LanguageEnum), sourceLanguageId) ?? string.Empty;
+            string targetLanguage = Enum.GetName(typeof(LanguageEnum), targetLanguageId) ?? string.Empty;
+            var example = ExampleWord(sourceLanguageId, targetLanguageId);
+            string list = string.Join("\n", words);
+
+            return string.Format(@"Return only JSON. Each {0} word needs its meaning in {1}, the language the learner already knows.
+Copy Word exactly. Translation must be written only in {1}. Keep each Translation paired with its own Word.
+Use the word a child would say, not a dictionary definition. Keep a person's name unchanged.
+
+Follow this example for {0} to {1}:
+[
+  {{
+    ""Word"": ""{2}"",
+    ""Translation"": ""{3}""
+  }}
+]
+
+Words:
+{4}", sourceLanguage, targetLanguage, example.Word, example.Translation, list);
+        }
+
+        public static string CreateMostUsedWordsPrompt(int languageId, int knownLanguageId)
+        {
+            string language = Enum.GetName(typeof(LanguageEnum), languageId) ?? string.Empty;
+            string knownLanguage = Enum.GetName(typeof(LanguageEnum), knownLanguageId) ?? string.Empty;
+
+            return string.Format(@"Return only JSON with the 100 most used words in {0}.
+Do not include names, dialects, or phrases that only work as greetings to one person.
+Word must be written only in {0}. Translation and Definition must be written only in {1}.
+PartOfSpeech must be one of noun, verb, adjective, adverb, pronoun, preposition, conjunction, or interjection.
+Importance is 1 for words that carry meaning, 2 for supporting words, and 3 for function words.
+
+[
+  {{
+    ""Word"": """",
+    ""Translation"": """",
+    ""Definition"": """",
+    ""PartOfSpeech"": ""noun"",
+    ""Importance"": 1
+  }}
+]", language, knownLanguage);
+        }
+
         private static (string Word, string Translation, string Definition) ExampleWord(int languageFromId, int languageToId)
         {
             if (languageFromId == (int)LanguageEnum.Albanian && languageToId == (int)LanguageEnum.English)

@@ -1,5 +1,6 @@
 import { motion, useMotionValue, useTransform, PanInfo } from "framer-motion";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { RotateCw } from "lucide-react";
 import "./SwipeCard.css";
 
@@ -16,6 +17,7 @@ interface SwipeCardProps {
 }
 
 export function SwipeCard({ card, difficulty, onSwipe, direction }: SwipeCardProps) {
+  const t = useTranslations();
   const [isFlipped, setIsFlipped] = useState(false);
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 0, 200], [-15, 0, 15]);
@@ -31,9 +33,9 @@ export function SwipeCard({ card, difficulty, onSwipe, direction }: SwipeCardPro
   };
 
   const difficultyLabels = {
-    easy: "Easy",
-    medium: "Medium",
-    hard: "Hard",
+    easy: t('courses.easy'),
+    medium: t('courses.medium'),
+    hard: t('courses.hard'),
   };
 
   return (
@@ -60,7 +62,7 @@ export function SwipeCard({ card, difficulty, onSwipe, direction }: SwipeCardPro
           <button
             onClick={() => setIsFlipped(true)}
             className="flip-button"
-            title="Flip card"
+            title={t('courses.flip')}
           >
             <RotateCw className="icon-flip" />
           </button>
@@ -77,7 +79,7 @@ export function SwipeCard({ card, difficulty, onSwipe, direction }: SwipeCardPro
           <button
             onClick={() => setIsFlipped(false)}
             className="flip-button"
-            title="Flip card"
+            title={t('courses.flip')}
           >
             <RotateCw className="icon-flip" />
           </button>
@@ -87,7 +89,7 @@ export function SwipeCard({ card, difficulty, onSwipe, direction }: SwipeCardPro
             </div>
           )}
           <div>
-            <h3 className="back-heading">Answer:</h3>
+            <h3 className="back-heading">{t('courses.answer')}</h3>
             <p className="back-content">{card.backContent}</p>
           </div>
         </div>

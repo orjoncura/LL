@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using LL.Core.Enums;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.Mime;
 using LL.Core.Interfaces.Extensions;
@@ -25,6 +27,11 @@ namespace LL.API.Controllers
         IWordDifficultyRepository wordDifficultyRepository,
         IAppMonitoringService appMonitoringService) : BaseController
     {
+        private int ActorId =>
+            int.TryParse(User.FindFirstValue("UserId"), out var userId)
+                ? userId
+                : (int)UserEnum.Admin;
+
         /// <summary>
         /// Pass a languageId to get a list of keywords 
         /// </summary>
@@ -33,11 +40,11 @@ namespace LL.API.Controllers
         /// <response code="200">A list of keywords for the selected language</response>
         [HttpGet("GetKeyWords")]
         [ProducesResponseType(typeof(List<WordViewModel>), StatusCodes.Status200OK)]
-        public ActionResult GetKeyWords([FromQuery] int languageId)
+        public async Task<ActionResult> GetKeyWords([FromQuery] int languageId)
         {
             try
             {
-                return Ok(wordRepository.GetKeyWords(languageId));
+                return Ok(await courseService.GetKeyWords(languageId, ActorId));
             }
             catch (Exception ex)
             {

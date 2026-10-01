@@ -10,5 +10,9 @@ public interface ISecurityService
     bool ResetPassword(string email, string ip, string url);
     bool CompletePasswordReset(ConfirmationModel model);
     ProfileViewModel GetProfileDetails(int userId);
+    List<LanguageOptionViewModel> GetLanguages();
+    List<UserLanguageViewModel> GetLanguagePairs(int userId);
+    bool AddLanguagePair(int userId, int languageFromId, int languageToId);
+    bool ActivateLanguagePair(int userId, int userLanguageId);
 }
 

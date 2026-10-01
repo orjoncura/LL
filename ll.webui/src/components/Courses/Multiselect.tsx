@@ -4,6 +4,7 @@ import React, { useState, useEffect} from 'react';
 import { WordViewModel } from '@/utils/Models/models';
 import { StreamAudio} from '@/utils/Controllers/CourseController'
 import { useToast } from '@/components/Toast/Toast';
+import { useTranslations } from 'next-intl';
 
 import './Multiselect.css'; 
 
@@ -16,6 +17,7 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
     const [activeWord, setActiveWord] = useState<string | null>(null);
     const [selectedPairs, setSelectedPairs] = useState<{ [key: string]: string }>({});
     const { showToast, ToastContainer } = useToast();
+    const t = useTranslations();
 
     useEffect(() => {
 
@@ -124,8 +126,8 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
             <ToastContainer />
             <div className='mainTxt keyWord-con'>
               <div style={{ gridColumn: 'span 2' }}>
-                <h1>Match the Words</h1>
-                <p>Select the matching pairs from the two columns below.</p>
+                <h1>{t('courses.matchTitle')}</h1>
+                <p>{t('courses.matchBody')}</p>
               </div>
               <div>
                 {pairs[pairIndex].column1.map((word, index) => {

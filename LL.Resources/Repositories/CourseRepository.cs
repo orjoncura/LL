@@ -105,12 +105,12 @@ public class CourseRepository(AppDbContext db, IEncryptionService encryptionServ
     }
     public List<CourseViewModel> GetCoursesByUserId(int userId)
     {
-         var user = db.Users.FirstOrDefault(u => u.Id == userId);
-         var languageFromId = user is { LanguageFromId: > 0 }
-             ? user.LanguageFromId
+         var pair = db.UserLanguages.FirstOrDefault(p => p.UserId == userId && p.IsActive);
+         var languageFromId = pair is { LanguageFromId: > 0 }
+             ? pair.LanguageFromId
              : (int)LanguageEnum.Spanish;
-         var languageToId = user is { LanguageToId: > 0 }
-             ? user.LanguageToId
+         var languageToId = pair is { LanguageToId: > 0 }
+             ? pair.LanguageToId
              : (int)LanguageEnum.English;
 
          var courses = db.Courses

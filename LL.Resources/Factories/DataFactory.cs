@@ -46,8 +46,6 @@ public static class DataFactory
             Id = user.Id,
             Email = user.Email,
             PasswordHash = user.PasswordHash,
-            LanguageFromId = user.LanguageFromId,
-            LanguageToId = user.LanguageToId,
             CreatedDate = user.CreatedDate
         };
     public static WordShort Convert(Word word) =>

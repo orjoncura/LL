@@ -24,7 +24,12 @@ public class WordRepository(AppDbContext db,
                     && w.DifficultyId == (int)ImportanceRatingEnum.Low 
                     && w.IsActive).Select(w => w.WordId).ToList();
         
-        var words = db.WordLinks
+        var preferredLanguageId = db.UserLanguages
+            .Where(pair => pair.UserId == userId && pair.IsActive)
+            .Select(pair => pair.LanguageToId)
+            .FirstOrDefault();
+
+        var links = db.WordLinks
             .Include(w => w.Word)
             .Include(w => w.Word.WordMeanings)            
             .ThenInclude(w => w.WordDefinitions)
@@ -34,11 +39,17 @@ public class WordRepository(AppDbContext db,
                 names.Contains(w.Word.Name) 
                 && w.Word.LanguageId == languageId 
                 && !wordDifficulties.Contains(w.WordId)
-                && w.IsActive).ToList()
+                && w.IsActive).ToList();
+
+        return PreferTranslation(links, preferredLanguageId)
             .Select(wl => DataFactory.Convert(encryptionService.Encrypt(wl.WordId), wl)).ToList();
-        
-        return words;
     }
+
+    private static List<WordLink> PreferTranslation(List<WordLink> links, int preferredLanguageId) =>
+        links
+            .GroupBy(link => link.WordId)
+            .Select(group => group.FirstOrDefault(link => link.LanguageId == preferredLanguageId) ?? group.First())
+            .ToList();
 
     public void ApplyTargetTranslations(List<WordViewModel> words, int sourceLanguageId, int targetLanguageId)
     {
@@ -168,7 +179,14 @@ public class WordRepository(AppDbContext db,
     {
         int moduleId = encryptionService.Decrypt(id);
         
-        List<WordViewModel> words =
+        var languages = (
+            from module in db.Modules.AsNoTracking()
+            join course in db.Courses.AsNoTracking() on module.CourseId equals course.Id
+            where module.Id == moduleId
+            select new { course.LanguageFromId, course.LanguageToId }
+        ).FirstOrDefault();
+
+        var links =
             (from courseWord in db.CourseWords
                 join wordLink in db.WordLinks
                on courseWord.WordId equals wordLink.WordId
@@ -183,14 +201,10 @@ public class WordRepository(AppDbContext db,
             .ThenInclude(w => w.WordDefinitions)
             .Include(w => w.Word.WordMeanings)
             .ThenInclude(w => w.Type)
-            .ToList().Select(wl => DataFactory.Convert(encryptionService.Encrypt(wl.WordId), wl)).ToList();
+            .ToList();
 
-        var languages = (
-            from module in db.Modules.AsNoTracking()
-            join course in db.Courses.AsNoTracking() on module.CourseId equals course.Id
-            where module.Id == moduleId
-            select new { course.LanguageFromId, course.LanguageToId }
-        ).FirstOrDefault();
+        List<WordViewModel> words = PreferTranslation(links, languages?.LanguageToId ?? 0)
+            .Select(wl => DataFactory.Convert(encryptionService.Encrypt(wl.WordId), wl)).ToList();
 
         if (languages != null)
             ApplyTargetTranslations(words, languages.LanguageFromId, languages.LanguageToId);

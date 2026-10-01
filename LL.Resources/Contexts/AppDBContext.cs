@@ -13,6 +13,8 @@ public class AppDbContext : DbContext
     
     public DbSet<User> Users { get; set; }
     public DbSet<UserLog> UserLogs { get; set; }
+    public DbSet<UserLanguage> UserLanguages { get; set; }
+    public DbSet<UserLanguageLog> UserLanguageLogs { get; set; }
     public DbSet<UserToken> UserTokens { get; set; }
     public DbSet<NewUserRequest> NewUserRequests { get; set; }
     public DbSet<ResetPasswordRequest> ResetPasswordRequests { get; set; }
@@ -50,23 +52,9 @@ public class AppDbContext : DbContext
             entity.Property(p => p.Email).IsRequired();
             entity.Property(p => p.PasswordHash).IsRequired();
             entity.Property(p => p.Salt).IsRequired();
-            entity.Property(u => u.LanguageFromId).IsRequired()
-                .HasDefaultValue((int)LanguageEnum.Spanish);
-            entity.Property(u => u.LanguageToId).IsRequired()
-                .HasDefaultValue((int)LanguageEnum.English);
             entity.Property(u => u.IsActive).IsRequired();
             entity.Property(u => u.CreatedDate).IsRequired()  
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-            entity.HasOne(u => u.LanguageFrom)
-                .WithMany()
-                .HasForeignKey(u => u.LanguageFromId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasOne(u => u.LanguageTo)
-                .WithMany()
-                .HasForeignKey(u => u.LanguageToId)
-                .OnDelete(DeleteBehavior.Restrict);
         });
         
         modelBuilder.Entity<User>().HasData(
@@ -86,27 +74,85 @@ public class AppDbContext : DbContext
         {
             entity.Property(p => p.Email).IsRequired();
             entity.Property(p => p.PasswordHash).IsRequired();
-            entity.Property(u => u.LanguageFromId).IsRequired()
-                .HasDefaultValue((int)LanguageEnum.Spanish);
-            entity.Property(u => u.LanguageToId).IsRequired()
-                .HasDefaultValue((int)LanguageEnum.English);
             entity.Property(u => u.IsActive).IsRequired();
             entity.Property(u => u.CreatedDate).IsRequired()  
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
-            entity.HasOne(u => u.LanguageFrom)
-                .WithMany()
-                .HasForeignKey(u => u.LanguageFromId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            entity.HasOne(u => u.LanguageTo)
-                .WithMany()
-                .HasForeignKey(u => u.LanguageToId)
-                .OnDelete(DeleteBehavior.Restrict);
-            
             entity.HasOne(p => p.User)
                 .WithMany()
                 .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(p => p.CreatedBy)
+                .WithMany()
+                .HasForeignKey(p => p.CreatedById)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<UserLanguage>(entity =>
+        {
+            entity.Property(p => p.UserId).IsRequired();
+            entity.Property(p => p.LanguageFromId).IsRequired();
+            entity.Property(p => p.LanguageToId).IsRequired();
+            entity.Property(p => p.IsActive).IsRequired();
+            entity.Property(p => p.CreatedById).IsRequired();
+            entity.Property(p => p.CreatedDate).IsRequired()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(p => p.User)
+                .WithMany()
+                .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(p => p.LanguageFrom)
+                .WithMany()
+                .HasForeignKey(p => p.LanguageFromId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(p => p.LanguageTo)
+                .WithMany()
+                .HasForeignKey(p => p.LanguageToId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(p => p.CreatedBy)
+                .WithMany()
+                .HasForeignKey(p => p.CreatedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(p => p.UserId)
+                .IsUnique()
+                .HasFilter("\"IsActive\" = TRUE");
+        });
+
+        modelBuilder.Entity<UserLanguageLog>(entity =>
+        {
+            entity.Property(p => p.UserLanguageId).IsRequired();
+            entity.Property(p => p.UserId).IsRequired();
+            entity.Property(p => p.LanguageFromId).IsRequired();
+            entity.Property(p => p.LanguageToId).IsRequired();
+            entity.Property(p => p.IsActive).IsRequired();
+            entity.Property(p => p.CreatedById).IsRequired();
+            entity.Property(p => p.CreatedDate).IsRequired()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(p => p.UserLanguage)
+                .WithMany()
+                .HasForeignKey(p => p.UserLanguageId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(p => p.User)
+                .WithMany()
+                .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(p => p.LanguageFrom)
+                .WithMany()
+                .HasForeignKey(p => p.LanguageFromId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(p => p.LanguageTo)
+                .WithMany()
+                .HasForeignKey(p => p.LanguageToId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(p => p.CreatedBy)

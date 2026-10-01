@@ -27,6 +27,32 @@ public class CourseService(
     IEncryptionService encryptionService,
     IAppMonitoringService appMonitoringService) : ICourseService
 {
+    public async Task<List<WordViewModel>> GetKeyWords(int languageId, int userId)
+    {
+        var existing = wordRepository.GetKeyWords(languageId);
+        if (existing.Count > 0)
+            return existing;
+
+        var user = userRepository.GetById(userId);
+        var knownLanguageId = user is { LanguageFromId: > 0 }
+            ? user.LanguageFromId
+            : (int)LanguageEnum.English;
+
+        var response = await agentService.Run(PromptFactory.CreateMostUsedWordsPrompt(languageId, knownLanguageId));
+        var extracted = string.IsNullOrWhiteSpace(response)
+            ? []
+            : JsonHelper.Extract<List<CourseWordsModel>>(response) ?? [];
+
+        foreach (var courseWord in extracted.Where(word => word.IsValid).Take(100))
+        {
+            var word = wordRepository.Insert(courseWord.Word, languageId, userId, (int)ImportanceRatingEnum.High);
+            var translation = knownLanguageId == languageId ? courseWord.Definition : courseWord.Translation;
+            wordLinkRepository.Insert(word.Id, translation, languageId, knownLanguageId, userId);
+        }
+
+        return wordRepository.GetKeyWords(languageId);
+    }
+
     public async Task<string?> CreateCourse(CourseRequestModel courseRequest, int userId)
     {
         var user = userRepository.GetById(userId);

@@ -6,6 +6,7 @@ import { isCourseStillGenerating } from '@/utils/Course/courseGeneration'
 import { ModuleViewModel} from '@/utils/Models/models';
 import { useParams } from 'next/navigation'
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { CheckCircle2, Circle, Play, BookOpen, Dumbbell, ChevronRight } from 'lucide-react';
 
 import SpinnerOverlay from '@/components/Spinner/SpinnerOverlay';
@@ -15,6 +16,7 @@ import './page.css';
 
 
 export default function ModuleNavigator() {
+  const t = useTranslations();
   const [modules, setModules] = useState<ModuleViewModel[]>([]);
   const [loading, setLoading] = useState(false);
   const [stillPreparing, setStillPreparing] = useState(false);
@@ -102,16 +104,16 @@ export default function ModuleNavigator() {
         <div className="app-content">
           {/* Header */}
           <div className="header">
-            <h1 className="title">Learning Path</h1>
-            <p className="subtitle">Master the fundamentals through structured practice</p>
+            <h1 className="title">{t('courses.learningPath')}</h1>
+            <p className="subtitle">{t('courses.learningSubtitle')}</p>
             {stillPreparing && (
-              <p className="preparing-note">More parts are still being prepared.</p>
+              <p className="preparing-note">{t('courses.preparing')}</p>
             )}
 
             {/* Progress Overview */}
             <div className="progress-card">
               <div className="progress-header">
-                <span className="progress-label">In Progress</span>
+                <span className="progress-label">{t('courses.inProgressLabel')}</span>
               </div>
               <div className="progress-bar-container">
                 <div
@@ -151,7 +153,7 @@ export default function ModuleNavigator() {
                         </h3>
                       </div>
                       <p className="module-status">
-                        {module.completed ? 'Completed' : 'Not started'}
+                        {module.completed ? t('courses.moduleCompleted') : t('courses.notStarted')}
                       </p>
                     </div>
 
@@ -164,12 +166,12 @@ export default function ModuleNavigator() {
                       {module.completed ? (
                         <>
                           <CheckCircle2 size={16} />
-                          Done
+                          {t('courses.done')}
                         </>
                       ) : (
                         <>
                           <Play size={16} />
-                          Start
+                          {t('courses.start')}
                         </>
                       )}
                     </button>
@@ -187,16 +189,16 @@ export default function ModuleNavigator() {
             <div className="continue-card">
               <div className="continue-content">
                 <div>
-                  <h3 className="continue-title">Continue Learning</h3>
+                  <h3 className="continue-title">{t('courses.continueLearning')}</h3>
                   <p className="continue-subtitle">
-                    {nextModule.typeId === 1 ? 'Flashcards' : 'Exercises'}: {nextModule.title}
+                    {nextModule.typeId === 1 ? t('courses.flashcards') : t('courses.exercises')}: {nextModule.title}
                   </p>
                 </div>
                 <button
                   onClick={() => navigateToModule(nextModule)}
                   className="continue-button"
                 >
-                  Continue
+                  {t('courses.continue')}
                   <ChevronRight size={16} />
                 </button>
               </div>
@@ -209,8 +211,8 @@ export default function ModuleNavigator() {
               <div className="completion-icon">
                 <CheckCircle2 size={40} />
               </div>
-              <h3 className="completion-title">Congratulations!</h3>
-              <p className="completion-message">You've completed all modules in this learning path.</p>
+              <h3 className="completion-title">{t('courses.congratulations')}</h3>
+              <p className="completion-message">{t('courses.completed')}</p>
             </div>
           )}
         </div>

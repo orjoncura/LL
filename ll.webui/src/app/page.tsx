@@ -7,6 +7,7 @@ import { getEnv } from '@/utils/Models/EnvironmentVariables';
 import { IsValidEmail, IsValidPassword } from "@/utils/Security/Validators";
 import { TokenViewModel } from '@/utils/Models/models';
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl';
 import './LoginPage.css';
 import Link from 'next/link';
 
@@ -15,6 +16,7 @@ import SpinnerOverlay from '../components/Spinner/SpinnerOverlay';
 
 export default function Login() {
     const router = useRouter()
+    const t = useTranslations();
     const [loading, setLoading] = useState(false);
     const feedbackViewRef = useRef<any>(null); 
     const [fbTitle, setfbhTitle] = useState('');
@@ -42,13 +44,13 @@ export default function Login() {
     try {
         if (IsValidEmail(email) == false) {
 
-            showFeedback("Error", "Invalid email address format.");
+            showFeedback(t('common.error'), t('login.invalidEmail'));
             return;
         }
 
         if (IsValidPassword(password) == false) {
 
-            showFeedback("Error", "Invalid password format.");
+            showFeedback(t('common.error'), t('login.invalidPassword'));
             return;
         }
 
@@ -62,14 +64,13 @@ export default function Login() {
                     router.push('/Course/Create', { scroll: false });
 
                 } else {
-                    showFeedback("Error", "It looks like the username or password you entered doesn't match our records." 
-                    + " Please double - check and try again.");
+                    showFeedback(t('common.error'), t('login.mismatch'));
                 }
 
                 setLoading(false);
             }).catch(e => {
                 setLoading(false);
-                showFeedback("Error", "The server was unable to complete your request. Please try again later.");
+                    showFeedback(t('common.error'), t('common.serverError'));
             });
         
 
@@ -86,13 +87,13 @@ export default function Login() {
     <div className="login-container">
       <div className="login-wrapper">
         <div className="login-card">
-          <h1 className="login-title">Welcome Back</h1>
-          <p className="login-subtitle">Sign in to your account</p>
+          <h1 className="login-title">{t('login.welcome')}</h1>
+          <p className="login-subtitle">{t('login.subtitle')}</p>
 
           <form onSubmit={handleLogin} className="login-form">
             <div className="form-group">
               <label htmlFor="email" className="form-label">
-                Email Address
+                {t('login.email')}
               </label>
               <input
                 id="email"
@@ -100,14 +101,14 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="form-input"
-                placeholder="you@example.com"
+                placeholder={t('login.emailPlaceholder')}
                 required
               />
             </div>
 
             <div className="form-group">
               <label htmlFor="password" className="form-label">
-                Password
+                {t('login.password')}
               </label>
               <input
                 id="password"
@@ -115,24 +116,24 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="form-input"
-                placeholder="Enter your password"
+                placeholder={t('login.passwordPlaceholder')}
                 required
               />
             </div>
 
             <div className="forgot-password-wrapper">
-                <Link href="/Security/ResetPassword" className='mainLink'>Forgot password?</Link>
+                <Link href="/Security/ResetPassword" className='mainLink'>{t('login.forgot')}</Link>
             </div>
 
             <button type="submit" className="mainBtn">
-              Sign In
+              {t('login.signIn')}
             </button>
           </form>
 
           <div className="create-account-section">
-            <p className="create-account-text">Don't have an account?</p>
+            <p className="create-account-text">{t('login.noAccount')}</p>
             <Link href="/Security/RegisterUser" className="mainBtn w-100 button-link">
-                  Create new account
+                  {t('login.create')}
             </Link>
           </div>
           

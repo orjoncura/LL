@@ -1,5 +1,4 @@
 using LL.Core.Constants;
-using LL.Core.Enums;
 using LL.Core.Interfaces.Repositories;
 using LL.Core.Interfaces.Services;
 using LL.Core.Models.Arguments;
@@ -79,36 +78,14 @@ public class SecurityServiceTest
             Email = email,
             Password = "Password123!",
             ConfirmPassword = "Password123!",
-            Token = token,
-            LanguageFromId = (int)LanguageEnum.Spanish,
-            LanguageToId = (int)LanguageEnum.English
+            Token = token
         };
         
         Assert.True(_securityService.CompleteUserRegistration(model));
         var user = _userRepository.GetByEmail(email);
         Assert.NotNull(user);
-        Assert.Equal((int)LanguageEnum.Spanish, user.LanguageFromId);
-        Assert.Equal((int)LanguageEnum.English, user.LanguageToId);
-    }
-
-    [Fact]
-    public void CompleteUserRegistration_ShouldRejectUnsupportedLanguagePair()
-    {
-        var email = $"complete-lang-{Guid.NewGuid():N}@test.com";
-        var token = _newUserRequestRepository.Insert(email, "127.0.0.1", 1);
-
-        var model = new ConfirmationModel
-        {
-            Email = email,
-            Password = "Password123!",
-            ConfirmPassword = "Password123!",
-            Token = token,
-            LanguageFromId = (int)LanguageEnum.English,
-            LanguageToId = (int)LanguageEnum.Spanish
-        };
-
-        Assert.False(_securityService.CompleteUserRegistration(model));
-        Assert.Null(_userRepository.GetByEmail(email));
+        Assert.Equal(0, user.LanguageFromId);
+        Assert.Equal(0, user.LanguageToId);
     } 
     
     [Fact]

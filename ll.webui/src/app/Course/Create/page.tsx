@@ -8,6 +8,7 @@ import FeedbackView from '@/components/Feedback/FeedbackView';
 import { CourseRequestModel, CourseViewModel, CreatedModuleViewModel, VideoInfo } from '@/utils/Models/models';
 import { LanguageEnum } from '@/utils/Models/Enums';
 import { useToast } from '@/components/Toast/Toast';
+import { useTranslations } from 'next-intl';
 import {
   firstExerciseReadyMessage,
   readCourseIds,
@@ -21,6 +22,7 @@ import '@/components/Feedback/FeedbackView.css';
 import './page.css'; 
 
 export default function CreateCourse() {
+  const t = useTranslations();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [courses, setCourses] = useState<CourseViewModel[]>([]);
   const feedbackViewRef = useRef<any>(null); 
@@ -105,7 +107,7 @@ const handleSubmit = async () => {
   setLoading(true);
   try {
     if (courseText.length === 0 && url.length === 0) 
-      throw new Error("Text can not be empty.");
+      throw new Error(t('courses.emptyText'));
     
     let fetchedTitle = courseTitle;
 
@@ -132,7 +134,7 @@ const handleSubmit = async () => {
     if (!courseRequestModel.title || !courseRequestModel.languageFromId || !courseRequestModel.languageToId) 
       throw new Error("Missing required field in course creation request");
 
-    showToast("Something exciting is coming… a brand new course for " + fetchedTitle + " is on the way!");
+    showToast(t('courses.creating', { title: fetchedTitle }));
     setCourseText("");
     setURL("");
     setCourseTitle("");
@@ -144,12 +146,12 @@ const handleSubmit = async () => {
     Create(courseRequestModel)
       .then(async (courseId) => {
         if (!courseId)
-          throw new Error("Course creation failed");
+          throw new Error(t('courses.createFailed'));
 
         refreshRecentCourses();
         const outline = await GetSentenceGroups(courseId);
         if (!outline)
-          throw new Error("Course creation failed");
+          throw new Error(t('courses.createFailed'));
 
         const collected: CreatedModuleViewModel[] = [];
         let announcedReady = false;
@@ -182,7 +184,7 @@ const handleSubmit = async () => {
           });
 
           if (!created)
-            throw new Error("Course creation failed");
+            throw new Error(t('courses.createFailed'));
 
           if (created.length === 0)
             continue;
@@ -198,7 +200,7 @@ const handleSubmit = async () => {
         refreshRecentCourses();
       })
       .catch((error: any) => {
-        showFeedback("Error", (error?.message ?? "Course creation failed").substring(0, 100));
+        showFeedback(t('common.error'), (error?.message ?? t('courses.createFailed')).substring(0, 100));
       });
 
   } catch (error: any) {  
@@ -249,7 +251,7 @@ const handleSubmit = async () => {
       <div className="chat-container">
         <div className="chat-content">
           <h1 className="chat-title">
-            How can I help you today?
+            {t('courses.prompt')}
           </h1>
 
           <div className="input-wrapper">

@@ -7,6 +7,7 @@ import FeedbackView from '@/components/Feedback/FeedbackView';
 import { GetExercisesByModuleId, MarkModuleAsComplete } from '@/utils/Controllers/CourseController';
 import { ExerciseViewModel } from '@/utils/Models/models';
 import { useParams, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import './page.css';
 
 type WordChip = { id: number; word: string };
@@ -34,6 +35,7 @@ function buildBank(exercise: ExerciseViewModel): WordChip[] {
 }
 
 export default function ExercisesPage() {
+  const t = useTranslations();
   const feedbackViewRef = useRef<any>(null);
   const [exercises, setExercises] = useState<ExerciseViewModel[]>([]);
   const [index, setIndex] = useState(0);
@@ -162,13 +164,13 @@ export default function ExercisesPage() {
               disabled={!isCorrect}
               onClick={continueAfterCorrect}
             >
-              {index < exercises.length - 1 ? 'Next' : 'Finish'}
+              {index < exercises.length - 1 ? t('courses.next') : t('courses.finish')}
             </button>
           </>
         )}
 
         {!loading && exercises.length === 0 && (
-          <h1 className="exercise-title">These exercises are not ready yet.</h1>
+          <h1 className="exercise-title">{t('courses.exercisesNotReady')}</h1>
         )}
       </div>
       <FeedbackView ref={feedbackViewRef} title={fbTitle} body={fbBody} onClick={onFeedBackViewClick} />

@@ -6,6 +6,7 @@ import SpinnerOverlay from '@/components/Spinner/SpinnerOverlay';
 import FeedbackView from '@/components/Feedback/FeedbackView';
 
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { CourseViewModel } from '@/utils/Models/models';
 import { GetCourses, DeleteCourseById } from '@/utils/Controllers/CourseController'
 import { isCourseStillGenerating } from '@/utils/Course/courseGeneration'
@@ -32,6 +33,7 @@ function getCourseStatus(course: CourseViewModel): 'Ready' | 'InProgress' | 'Fai
 }
 
 export default function CourseList() {
+  const t = useTranslations();
     const feedbackViewRef = useRef<any>(null); 
   const [loading, setLoading] = useState(true);
   const [courses, setCourses] = useState<CourseViewModel[]>([]);
@@ -115,9 +117,9 @@ export default function CourseList() {
           setCourses(courses.filter(c => c.id != id));
         
         if(hasBeenDeleted == false)
-          showFeedback("Error", "Please try again later.");
+          showFeedback(t('common.error'), t('courses.tryAgain'));
 
-      }).catch(() => showFeedback("Error", "Something went wrong - Please try again later."))
+      }).catch(() => showFeedback(t('common.error'), t('courses.listError')))
       .finally(() => setLoading(false));
 
   };
@@ -133,14 +135,14 @@ export default function CourseList() {
     const status = getCourseStatus(course);
 
     if (status === 'InProgress')
-      return <span className="status-in-progress">In progress</span>;
+      return <span className="status-in-progress">{t('courses.inProgress')}</span>;
 
     if (status === 'Failed')
-      return <span className="status-failed">Failed</span>;
+      return <span className="status-failed">{t('courses.failed')}</span>;
 
     return (
       <button className="course-start-btn" onClick={() => navigateToModule(course)}>
-        Start
+        {t('courses.start')}
       </button>
     );
   };
@@ -150,12 +152,12 @@ export default function CourseList() {
       <Navbar/> 
       <div className="course-list-page">
         <div className="course-list-inner">
-          <h1 className="course-list-title mainTxt">Available Courses</h1>
+          <h1 className="course-list-title mainTxt">{t('courses.available')}</h1>
           <div className="course-list-items">
             {courses.map((course) => (
               <div key={course.id} className="course-card-item">
                 <button className="course-archive-btn" onClick={() => DeleteCourse(course.id)}>
-                  Archive
+                  {t('courses.archive')}
                 </button>
                 <h3 className="course-card-title">{course.title}</h3>
                 <p className="course-card-text">{(course.text || '').substring(0, 300)}</p>

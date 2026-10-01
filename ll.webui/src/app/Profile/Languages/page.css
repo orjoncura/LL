@@ -1,0 +1,11 @@
+.language-card {
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary-muted);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.language-card .mainBtn {
+  margin-top: 0.25rem;
+}

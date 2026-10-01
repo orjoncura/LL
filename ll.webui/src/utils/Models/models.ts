@@ -3,8 +3,6 @@ export interface ConfirmationModel {
   confirmPassword: string;
   token: string;
   email: string;
-  languageFromId?: number;
-  languageToId?: number;
 }
 
 export interface NewUserModel {
@@ -142,6 +140,24 @@ export interface ExerciseViewModel {
 export interface ProfileViewModel {
   email: string;
   dateCreated: DateTimeViewModel;
+  languageFromId: number;
+  languageToId: number;
+  hasLanguagePair: boolean;
+}
+
+export interface LanguageOptionViewModel {
+  id: number;
+  name: string;
+}
+
+export interface UserLanguageViewModel {
+  id: number;
+  languageFromId: number;
+  languageFrom: string;
+  languageToId: number;
+  languageTo: string;
+  isActive: boolean;
+  createdDate: string;
 }
 
 export interface VideoInfo {

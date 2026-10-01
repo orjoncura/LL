@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
 import {getEnv} from '@/utils/Models/EnvironmentVariables';
 import ProtectedLayout from '../components/ProtectedLayout';
 
@@ -13,19 +15,24 @@ export const metadata: Metadata = {
   description: "Become your own teacher",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
-      <html lang="en" >
+      <html lang={locale} >
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/Images/logo-192.png" type="image/png" sizes="192x192" />
         <link rel="manifest" href="/manifest.json" />
         <body className="mainTxt">
-          <ProtectedLayout children={children} />
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <ProtectedLayout children={children} />
+          </NextIntlClientProvider>
         </body>
       </html>
-  );
+    );
 }

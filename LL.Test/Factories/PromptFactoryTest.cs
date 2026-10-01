@@ -23,6 +23,21 @@ public class PromptFactoryTest
     }
 
     [Fact]
+    public void CreateMissingTranslationsPrompt_ForEnglishToAlbanian_AsksForAlbanianText()
+    {
+        var prompt = PromptFactory.CreateMissingTranslationsPrompt(
+            ["the", "be"],
+            (int)LanguageEnum.English,
+            (int)LanguageEnum.Albanian);
+
+        Assert.Contains("English", prompt);
+        Assert.Contains("Albanian", prompt);
+        Assert.Contains("the", prompt);
+        Assert.Contains("be", prompt);
+        Assert.Contains("Translation", prompt);
+    }
+
+    [Fact]
     public void CreateExercisesPrompt_ForAlbanianToEnglish_KeepsSourceAndTarget()
     {
         var prompt = PromptFactory.CreateExercisesPrompt(

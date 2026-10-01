@@ -36,16 +36,37 @@ public class TextToSpeechService(IConfiguration configuration) : ITextToSpeechSe
         return response.AudioContent.ToByteArray();
     }
      
-    private string GetLanguageCode(LanguageEnum lang)
+    private static string GetLanguageCode(LanguageEnum lang) => lang switch
     {
-        string code = "en-US";
-        
-        if(lang == LanguageEnum.Spanish)
-            code = "es-ES";
-
-        if(lang == LanguageEnum.Albanian)
-            code = "sq-AL";
-
-        return code;
-    }
+        LanguageEnum.Albanian => "sq-AL",
+        LanguageEnum.Arabic => "ar",
+        LanguageEnum.Bengali => "bn-IN",
+        LanguageEnum.Chinese => "zh-CN",
+        LanguageEnum.Dutch => "nl-NL",
+        LanguageEnum.French => "fr-FR",
+        LanguageEnum.German => "de-DE",
+        LanguageEnum.Greek => "el-GR",
+        LanguageEnum.Hebrew => "he-IL",
+        LanguageEnum.Hindi => "hi-IN",
+        LanguageEnum.Indonesian => "id-ID",
+        LanguageEnum.Italian => "it-IT",
+        LanguageEnum.Japanese => "ja-JP",
+        LanguageEnum.Korean => "ko-KR",
+        LanguageEnum.Malay => "ms-MY",
+        LanguageEnum.Persian => "fa-IR",
+        LanguageEnum.Polish => "pl-PL",
+        LanguageEnum.Portuguese => "pt-PT",
+        LanguageEnum.Romanian => "ro-RO",
+        LanguageEnum.Russian => "ru-RU",
+        LanguageEnum.Spanish => "es-ES",
+        LanguageEnum.Swahili => "sw",
+        LanguageEnum.Swedish => "sv-SE",
+        LanguageEnum.Tamil => "ta-IN",
+        LanguageEnum.Thai => "th-TH",
+        LanguageEnum.Turkish => "tr-TR",
+        LanguageEnum.Ukrainian => "uk-UA",
+        LanguageEnum.Urdu => "ur-PK",
+        LanguageEnum.Vietnamese => "vi-VN",
+        _ => "en-US"
+    };
 }

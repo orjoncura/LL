@@ -1,6 +1,7 @@
 "use client";
 import React, {useState, useRef} from 'react';
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl';
 import {Button, Col, Container, Form, Row} from "react-bootstrap";
 import { RegisterUser as Register } from '@/utils/Controllers/SecurityController'
 import {IsValidEmail} from "@/utils/Security/Validators";
@@ -11,6 +12,7 @@ import Link from 'next/link';
 export default function RegisterUser() {
 
     const router = useRouter()
+    const t = useTranslations();
     const [loading, setLoading] = useState(false);
     const feedbackViewRef = useRef<any>(null); 
     const [fbTitle, setfbhTitle] = useState('');
@@ -39,13 +41,13 @@ export default function RegisterUser() {
 
                 if(IsValidEmail(email) == false || IsValidEmail(confirmEmail) == false) {
 
-                    showFeedback("Invalid Email", "Please make sure both emails are valid."); 
+                    showFeedback(t('register.invalidEmail'), t('register.invalidEmailBody')); 
                     return;
                 }
 
                 if(email != confirmEmail) {
 
-                    showFeedback("Emails don't match", "Please make sure both emails are the same."); 
+                    showFeedback(t('register.emailsDontMatch'), t('register.emailsDontMatchBody')); 
                     return;
                 }
 
@@ -58,16 +60,16 @@ export default function RegisterUser() {
                                     router.push('/', { scroll: false }); 
                                     };
 
-                                showFeedback("Success", "You will receive an email to confirm your identity", fun);
+                                showFeedback(t('common.success'), t('register.successBody'), fun);
                                 
                             }else{
-                                showFeedback("Error", "Something went wrong the request cannot be completed at this time")
+                                showFeedback(t('common.error'), t('common.requestError'))
                             }
                         
                             setLoading(false);
                         }).catch(e => { 
                             setLoading(false); 
-                            showFeedback("Error", "The server was unable to complete your request. Please try again later.");
+                            showFeedback(t('common.error'), t('common.serverError'));
                         });
             
         } catch (error) {
@@ -79,11 +81,11 @@ export default function RegisterUser() {
         <Container>
             <Row className="justify-content-md-center mt-5">
                 <Col xs={12} md={6}>
-                    <h2 className="mainTxt text-center mb-4">Create New User </h2>
+                    <h2 className="mainTxt text-center mb-4">{t('register.title')}</h2>
 
                     <Form.Control
                         type="email"
-                        placeholder="Email address"
+                        placeholder={t('register.email')}
                         className='mainTxt'
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -92,18 +94,18 @@ export default function RegisterUser() {
                     <br/>
                     <Form.Control
                         type="email"
-                        placeholder="Confirm Email"
+                        placeholder={t('register.confirmEmail')}
                         className='mainTxt'
                         value={confirmEmail}
                         onChange={(e) => setConfirmEmail(e.target.value)}
                     />
 
                     <br/>
-                    <Button variant="primary" type="submit" className="mainBtn w-100" onClick={handleSubmit}> Confirm </Button>
+                    <Button variant="primary" type="submit" className="mainBtn w-100" onClick={handleSubmit}> {t('common.confirm')} </Button>
 
                     <hr/>
                     <div className="center">
-                        <Link href="/" className='mainTxt hyperLink'>Sign in</Link>
+                        <Link href="/" className='mainTxt hyperLink'>{t('common.signIn')}</Link>
                     </div>
                 </Col>
             </Row>

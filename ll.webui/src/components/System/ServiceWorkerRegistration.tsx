@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -8,6 +9,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 export default function ServiceWorkerRegistration() {
+    const t = useTranslations();
 
     const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
     const [showSafariInstructions, setShowSafariInstructions] = useState(false);
@@ -78,25 +80,24 @@ export default function ServiceWorkerRegistration() {
 
     return (
         <div>
-            {isInstallable && (<button onClick={handleInstallClick} style={{width:"100%"}}> Install App & Enable Notifications </button> )}
+            {isInstallable && (<button onClick={handleInstallClick} style={{width:"100%"}}> {t('install.install')} </button> )}
 
             {showSafariInstructions && (
                 <div style={{ padding: '1rem', border: '1px solid gray', borderRadius: '8px' }}>
-                <strong>Safari Installation Instructions:</strong>
+                <strong>{t('install.safariTitle')}</strong>
                 <p>
-                    To install this app, click the <b>Share</b> button in your browser and select
-                    <b> “Add to Home Screen”</b>.
+                    {t('install.share')}
                 </p>
                 {isMacOS && (
                     <p>
-                    On macOS, you can also use the “Add to Dock” option in the address bar.
+                    {t('install.safariMac')}
                     </p>
                 )}
                 </div>
             )}
 
             {showNotifications && (
-                <button onClick={requestNotificationPermission} className='btn btn-primary' style={{width:"100%", borderRadius:"0"}}> Enable Notifications </button> )}
+                <button onClick={requestNotificationPermission} className='btn btn-primary' style={{width:"100%", borderRadius:"0"}}> {t('install.notifications')} </button> )}
 
         </div>
     );

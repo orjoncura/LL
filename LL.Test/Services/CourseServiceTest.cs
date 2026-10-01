@@ -33,9 +33,15 @@ public class CourseServiceTest
         
         _mockAgentService = new Mock<IAgentService>();
         _mockAgentService.Setup(service => service.Run(It.IsAny<string>()))
-            .ReturnsAsync((string prompt) => prompt.Contains("\"Original\"")
-                ? "[{\"Original\":\"Creo en los milagros\",\"Translated\":\"I believe in miracles\",\"Extra\":\"yesterday\"}]"
-                : "[{\"Word\":\"Creo\",\"Translation\":\"I believe\",\"Definition\":\"to think\",\"PartOfSpeech\":\"Verb\",\"Importance\":1}]");
+            .ReturnsAsync((string prompt) =>
+            {
+                if (prompt.Contains("most used"))
+                    return "[{\"Word\":\"arigatou\",\"Translation\":\"thank you\",\"Definition\":\"an expression of gratitude\",\"PartOfSpeech\":\"noun\",\"Importance\":1}]";
+
+                return prompt.Contains("\"Original\"")
+                    ? "[{\"Original\":\"Creo en los milagros\",\"Translated\":\"I believe in miracles\",\"Extra\":\"yesterday\"}]"
+                    : "[{\"Word\":\"Creo\",\"Translation\":\"I believe\",\"Definition\":\"to think\",\"PartOfSpeech\":\"Verb\",\"Importance\":1}]";
+            });
         
         _mockTextToSpeechService = new Mock<ITextToSpeechService>();
         _mockTextToSpeechService.Setup(service => service.CreateAudio(It.IsAny<string>(), It.IsAny<LanguageEnum>()))
@@ -58,6 +64,20 @@ public class CourseServiceTest
         _moduleRepository = serviceProvider.GetRequiredService<IModuleRepository>();
     }
     
+    [Fact]
+    public async Task GetKeyWords_WhenNoneExist_ShouldAskTheAgentAndStoreThem()
+    {
+        var languageId = (int)LanguageEnum.Japanese;
+        var keywords = await _courseService.GetKeyWords(languageId, 1);
+
+        Assert.Contains(keywords, word => word.Name == "arigatou");
+        _mockAgentService.Verify(service => service.Run(It.Is<string>(prompt => prompt.Contains("most used"))), Times.Once);
+
+        var again = await _courseService.GetKeyWords(languageId, 1);
+        Assert.Contains(again, word => word.Name == "arigatou");
+        _mockAgentService.Verify(service => service.Run(It.Is<string>(prompt => prompt.Contains("most used"))), Times.Once);
+    }
+
     [Fact]
     public async Task CreateCourse_ShouldCreateCourse()
     {            

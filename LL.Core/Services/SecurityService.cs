@@ -11,7 +11,8 @@ using LL.Core.Models.ViewModels;
 namespace LL.Core.Services;
 
 public class SecurityService(
-    IUserRepository userRepository, 
+    IUserRepository userRepository,
+    IUserLanguageRepository userLanguageRepository,
     IMessageRepository messageRepository, 
     INewUserRequestRepository newUserRequestRepository, 
     IResetPasswordRequestRepository resetPasswordRequestRepository) : ISecurityService
@@ -57,16 +58,8 @@ public class SecurityService(
         
         if(!TextHelper.IsValidEmail(model.Email) || model.Email != email)
             return false;
-
-        if (!IsSupportedLanguagePair(model.LanguageFromId, model.LanguageToId))
-            return false;
             
-        return userRepository.Insert(
-            email,
-            model.Password,
-            (int)UserEnum.Admin,
-            model.LanguageFromId,
-            model.LanguageToId) > 0;
+        return userRepository.Insert(email, model.Password, (int)UserEnum.Admin) > 0;
     }
     public bool ResetPassword(string email, string ip, string url)
     {
@@ -118,11 +111,32 @@ public class SecurityService(
         if (user is null) 
             return new ProfileViewModel();
         
-        return new ProfileViewModel(user.Email, user.CreatedDate);
+        return new ProfileViewModel(user.Email, user.CreatedDate)
+        {
+            LanguageFromId = user.LanguageFromId,
+            LanguageToId = user.LanguageToId,
+            HasLanguagePair = user.LanguageFromId > 0 && user.LanguageToId > 0
+        };
     }
 
-    private static bool IsSupportedLanguagePair(int languageFromId, int languageToId) =>
-        languageToId == (int)LanguageEnum.English
-        && (languageFromId == (int)LanguageEnum.Spanish || languageFromId == (int)LanguageEnum.Albanian);
+    public List<LanguageOptionViewModel> GetLanguages() =>
+        Enum.GetValues(typeof(LanguageEnum))
+            .Cast<LanguageEnum>()
+            .Select(language => new LanguageOptionViewModel
+            {
+                Id = (int)language,
+                Name = language.ToString()
+            })
+            .OrderBy(language => language.Name)
+            .ToList();
+
+    public List<UserLanguageViewModel> GetLanguagePairs(int userId) =>
+        userLanguageRepository.GetByUserId(userId);
+
+    public bool AddLanguagePair(int userId, int languageFromId, int languageToId) =>
+        userLanguageRepository.Add(userId, languageFromId, languageToId, userId);
+
+    public bool ActivateLanguagePair(int userId, int userLanguageId) =>
+        userLanguageRepository.Activate(userId, userLanguageId, userId);
 }
 

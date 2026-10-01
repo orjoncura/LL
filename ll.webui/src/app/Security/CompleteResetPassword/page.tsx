@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl';
 import { Form, Button, Container, Row, Col } from 'react-bootstrap';
 import { CompletePasswordReset } from '@/utils/Controllers/SecurityController'
 import {IsValidPassword, IsValidEmail} from "@/utils/Security/Validators";
@@ -12,6 +13,7 @@ import Link from 'next/link';
 export default function CompleteResetPassword() {
 
     const router = useRouter()
+    const t = useTranslations();
     const [loading, setLoading] = useState(false);
     const feedbackViewRef = useRef<any>(null); 
     const [fbTitle, setfbhTitle] = useState('');
@@ -37,13 +39,13 @@ export default function CompleteResetPassword() {
         try {
               if(IsValidPassword(password) == false || IsValidPassword(confirmPassword) == false) {
 
-                showFeedback("Invalid Password", "Please make sure both passwords are valid."); 
+                showFeedback(t('registration.invalidPassword'), t('registration.invalidPasswordBody')); 
                 return;
               }
 
               if(password != confirmPassword) {
 
-                  showFeedback("Passwords don't match", "Please make sure both passwords are the same."); 
+                  showFeedback(t('registration.passwordsDontMatch'), t('registration.passwordsDontMatchBody')); 
                   return;
               }
             
@@ -53,13 +55,13 @@ export default function CompleteResetPassword() {
 
               if(token.length < 1) {
 
-                showFeedback("Invalid Token", "The token provided is invalid or has expired. Please request a new one.");
+                showFeedback(t('registration.invalidToken'), t('registration.invalidTokenBody'));
                 return;
               }
               
               if(IsValidEmail(email) == false) {
 
-                showFeedback("Invalid Link", "This link is invalid or has expired. Please request a new one.");
+                showFeedback(t('registration.invalidLink'), t('registration.invalidLinkBody'));
                 return;
               }
 
@@ -79,16 +81,16 @@ export default function CompleteResetPassword() {
                           router.push('/', { scroll: false }); 
                         };
 
-                      showFeedback("Success", "Your password has been reset successfully", fun);
+                      showFeedback(t('common.success'), t('reset.passwordReset'), fun);
                       
                   }else{
-                      showFeedback("Error", "Something went wrong the request cannot be completed at this time")
+                      showFeedback(t('common.error'), t('common.requestError'))
                   }
                 
                   setLoading(false);
                 }).catch(e => { 
                   setLoading(false); 
-                  showFeedback("Error", "The server was unable to complete your request. Please try again later.");
+                  showFeedback(t('common.error'), t('common.serverError'));
               });
 
         } catch (error) {
@@ -100,11 +102,11 @@ export default function CompleteResetPassword() {
         <Container>
           <Row className="justify-content-md-center mt-5">
               <Col xs={12} md={6}>
-                  <h2 className="mainTxt text-center mb-4">Reset Password</h2>
+                  <h2 className="mainTxt text-center mb-4">{t('reset.completeTitle')}</h2>
     
                   <Form.Control
                       type="password"
-                      placeholder="Password"
+                      placeholder={t('common.password')}
                       className='mainTxt'
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -113,18 +115,18 @@ export default function CompleteResetPassword() {
                   <br/>
                   <Form.Control
                       type="password"
-                      placeholder="Confirm Password"
+                      placeholder={t('common.confirmPassword')}
                       className='mainTxt'
                       value={confirmPassword}
                       onChange={(e) => setConfirPassword(e.target.value)}
                   />
         
                   <br/>
-                  <Button variant="primary" type="submit" className="mainBtn w-100" onClick={handleSubmit}> Confirm </Button>
+                  <Button variant="primary" type="submit" className="mainBtn w-100" onClick={handleSubmit}> {t('common.confirm')} </Button>
 
                   <hr/>
                   <div className="center">
-                      <Link href="/" className='mainTxt hyperLink'>Sign in</Link>
+                      <Link href="/" className='mainTxt hyperLink'>{t('common.signIn')}</Link>
                   </div>
               </Col>
           </Row>

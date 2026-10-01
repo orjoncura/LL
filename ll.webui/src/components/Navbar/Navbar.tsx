@@ -1,5 +1,6 @@
 // components/Navbar.tsx
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation'
 import Link from 'next/link';
 import styles from './Navbar.module.css';
@@ -9,6 +10,7 @@ import { RemoveToken } from '@/utils/Security/AuthManager'
 const Navbar: React.FC = () => {
 
     const router = useRouter();
+    const t = useTranslations();
 
     const logout = (event: any) => {
         event.preventDefault();
@@ -55,13 +57,13 @@ const Navbar: React.FC = () => {
       </div>
       <ul className={styles.links}>
         <li>
-          <Link className='mainTxt' href="/Course/CourseList" prefetch={true}>Courses</Link>
+          <Link className='mainTxt' href="/Course/CourseList" prefetch={true}>{t('nav.courses')}</Link>
         </li>
         <li>
-          <Link className='mainTxt' href="/Profile/Overview">Profile</Link>
+          <Link className='mainTxt' href="/Profile/Overview">{t('nav.profile')}</Link>
         </li>
         <li>
-          <button type="button" onClick={logout} className={`${styles.linkButton} mainTxt`}>Logout</button>
+          <button type="button" onClick={logout} className={`${styles.linkButton} mainTxt`}>{t('nav.logout')}</button>
         </li>
       </ul>
     </nav>

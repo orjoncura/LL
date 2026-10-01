@@ -1,4 +1,7 @@
+"use client";
+
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { SwipeCard } from "./SwipeCard";
 import { ThumbsDown, Minus, ThumbsUp, ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
@@ -10,6 +13,7 @@ interface FlashcardViewerProps {
 }
 
 export function FlashcardViewer({ words }: FlashcardViewerProps) {
+  const t = useTranslations();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [ratings, setRatings] = useState<Record<string, "easy" | "medium" | "hard">>({});
@@ -52,7 +56,7 @@ export function FlashcardViewer({ words }: FlashcardViewerProps) {
     return (
       <div className="flashcard-viewer">
         <div className="no-words">
-          <p className="no-words-text">No flashcards available</p>
+          <p className="no-words-text">{t('courses.noFlashcards')}</p>
         </div>
       </div>
     );
@@ -63,7 +67,7 @@ export function FlashcardViewer({ words }: FlashcardViewerProps) {
     id: parseInt(currentWord.id) || 0,
     title: currentWord.name,
     description: currentWord.language || "",
-    backContent: currentWord.translation || "No translation available",
+    backContent: currentWord.translation || t('courses.noTranslation'),
   };
 
   const currentRating = ratings[currentWord.id] || mapImportanceToRating(currentWord.importanceRatingId);
@@ -72,10 +76,10 @@ export function FlashcardViewer({ words }: FlashcardViewerProps) {
     <div className="flashcard-viewer">
       <div className="flashcard-instructions">
         <p className="flashcard-instructions-text">
-          Swipe left for previous • Swipe right for next • Click 🔄 to flip
+          {t('courses.swipeHint')}
         </p>
         <p className="flashcard-counter">
-          Card {currentIndex + 1} of {words.length}
+          {t('courses.cardCount', { current: currentIndex + 1, total: words.length })}
         </p>
       </div>
 
@@ -108,37 +112,37 @@ export function FlashcardViewer({ words }: FlashcardViewerProps) {
       </div>
 
       <div className="flashcard-rating-section">
-        <p className="flashcard-rating-label">Rate this card:</p>
+        <p className="flashcard-rating-label">{t('courses.rateCard')}</p>
         <div className="flashcard-rating-buttons">
           <button
             onClick={() => handleRating("hard")}
             className={`flashcard-rating-button ${
               currentRating === "hard" ? "flashcard-active-hard" : ""
             }`}
-            title="Hard"
+            title={t('courses.hard')}
           >
             <ThumbsDown className="flashcard-icon-hard" />
-            <span className="flashcard-rating-button-label">Hard</span>
+            <span className="flashcard-rating-button-label">{t('courses.hard')}</span>
           </button>
           <button
             onClick={() => handleRating("medium")}
             className={`flashcard-rating-button ${
               currentRating === "medium" ? "flashcard-active-medium" : ""
             }`}
-            title="Medium"
+            title={t('courses.medium')}
           >
             <Minus className="flashcard-icon-medium" />
-            <span className="flashcard-rating-button-label">Medium</span>
+            <span className="flashcard-rating-button-label">{t('courses.medium')}</span>
           </button>
           <button
             onClick={() => handleRating("easy")}
             className={`flashcard-rating-button ${
               currentRating === "easy" ? "flashcard-active-easy" : ""
             }`}
-            title="Easy"
+            title={t('courses.easy')}
           >
             <ThumbsUp className="flashcard-icon-easy" />
-            <span className="flashcard-rating-button-label">Easy</span>
+            <span className="flashcard-rating-button-label">{t('courses.easy')}</span>
           </button>
         </div>
       </div>

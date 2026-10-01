@@ -197,6 +197,78 @@ namespace LL.API.Controllers
         /// Will delete the token of the Authorization header.
         /// </summary>
         /// <response code="200">Success message</response>
+        /// <summary>
+        /// Returns the standard languages in alphabetical order.
+        /// </summary>
+        [HttpGet("GetLanguages")]
+        [ProducesResponseType(typeof(List<LanguageOptionViewModel>), StatusCodes.Status200OK)]
+        public ActionResult GetLanguages()
+        {
+            try
+            {
+                return Ok(securityService.GetLanguages());
+            }
+            catch (Exception ex)
+            {
+                appMonitoringService.ExportError(ex);
+                return ErrorStatusCode;
+            }
+        }
+
+        /// <summary>
+        /// Returns every language pair the current user has used.
+        /// </summary>
+        [HttpGet("GetLanguagePairs")]
+        [ProducesResponseType(typeof(List<UserLanguageViewModel>), StatusCodes.Status200OK)]
+        public ActionResult GetLanguagePairs()
+        {
+            try
+            {
+                return Ok(securityService.GetLanguagePairs(UserId));
+            }
+            catch (Exception ex)
+            {
+                appMonitoringService.ExportError(ex);
+                return ErrorStatusCode;
+            }
+        }
+
+        /// <summary>
+        /// Adds a learning pair and makes it the active pair.
+        /// </summary>
+        [HttpPost("AddLanguagePair")]
+        [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+        public ActionResult AddLanguagePair([FromBody] LanguagePairModel model)
+        {
+            try
+            {
+                return Ok(securityService.AddLanguagePair(UserId, model.LanguageFromId, model.LanguageToId));
+            }
+            catch (Exception ex)
+            {
+                appMonitoringService.ExportError(ex);
+                return ErrorStatusCode;
+            }
+        }
+
+        /// <summary>
+        /// Makes a previously used pair the active pair.
+        /// </summary>
+        [HttpPost("ActivateLanguagePair")]
+        [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+        public ActionResult ActivateLanguagePair([FromBody] LanguagePairModel model)
+        {
+            try
+            {
+                return Ok(securityService.ActivateLanguagePair(UserId, model.UserLanguageId));
+            }
+            catch (Exception ex)
+            {
+                appMonitoringService.ExportError(ex);
+                return ErrorStatusCode;
+            }
+        }
+
         [HttpPost("Logout")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult Logout()
