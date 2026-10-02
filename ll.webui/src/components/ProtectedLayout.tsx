@@ -42,6 +42,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
           return;
         }
 
+        // languageToId is the language the user knows (UI locale).
         const locale = localeFromKnownLanguage(active.languageToId);
         const current = normalizeLocale(document.cookie.split('; ').find(item => item.startsWith('NEXT_LOCALE='))?.split('=')[1]);
         if (current !== locale) {

@@ -34,8 +34,8 @@ public class CourseService(
             return existing;
 
         var user = userRepository.GetById(userId);
-        var knownLanguageId = user is { LanguageFromId: > 0 }
-            ? user.LanguageFromId
+        var knownLanguageId = user is { LanguageToId: > 0 }
+            ? user.LanguageToId
             : (int)LanguageEnum.English;
 
         var response = await agentService.Run(PromptFactory.CreateMostUsedWordsPrompt(languageId, knownLanguageId));
@@ -294,17 +294,22 @@ public class CourseService(
         }
 
         var prepared = new List<(int WordId, int Importance, WordViewModel ViewModel)>();
-        foreach (var courseWord in extractedModels)
+        foreach (var courseWord in extractedModels.Where(word => word.IsValid))
         {
             try
             {
-                WordShort wordShort = wordRepository.Insert(courseWord.Word, fromId, userId);
-                wordLinkRepository.Insert(wordShort.Id, courseWord.Translation, fromId, toId, userId);
+                var word = courseWord.Word ?? string.Empty;
+                var translation = courseWord.Translation ?? string.Empty;
+                var definition = courseWord.Definition ?? string.Empty;
+                var partOfSpeech = courseWord.PartOfSpeech ?? string.Empty;
+
+                WordShort wordShort = wordRepository.Insert(word, fromId, userId);
+                wordLinkRepository.Insert(wordShort.Id, translation, fromId, toId, userId);
 
                 MeaningShort meaning = new MeaningShort
                 {
-                    Definitions = new List<string>() { courseWord.Definition },
-                    Type = courseWord.PartOfSpeech
+                    Definitions = new List<string>() { definition },
+                    Type = partOfSpeech
                 };
 
                 if (wordMeaningRepository.GetByWordId(wordShort.Id) == null
@@ -315,7 +320,7 @@ public class CourseService(
                 }
 
                 prepared.Add((wordShort.Id, courseWord.Importance, new WordViewModel(
-                    encryptionService.Encrypt(wordShort.Id), wordShort, courseWord.Translation)
+                    encryptionService.Encrypt(wordShort.Id), wordShort, translation)
                 {
                     ImportanceRatingId = courseWord.Importance,
                     Meanings = [meaning]

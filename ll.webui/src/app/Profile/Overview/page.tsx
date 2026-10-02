@@ -54,7 +54,7 @@ export default function Overview() {
             return;
   
           setProfile(profileViewModel);
-          const languageId = profileViewModel.languageToId;
+          const languageId = profileViewModel.languageFromId;
           if (languageId > 0) {
             GetWordCountByDifficulty(languageId, ImportanceRatingEnum.Low)
               .then(wordCount => setEasyWordsLearned(wordCount));

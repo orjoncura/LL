@@ -16,6 +16,6 @@ public class Word
     public virtual User? CreatedBy { get; set; }
     public DateTime CreatedDate { get; set; }
     
-    public virtual List<WordMeaning> WordMeanings { get; set; }
+    public virtual List<WordMeaning> WordMeanings { get; set; } = [];
 }
 

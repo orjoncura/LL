@@ -13,11 +13,11 @@ public class WordLinkRepository(AppDbContext db) : IWordLinkRepository
 {
     public WordLinkShort GetById(int id)
     {
-        WordLink wordLink = db.WordLinks
+        WordLink? wordLink = db.WordLinks
             .Include(w => w.Word)
             .FirstOrDefault(w => w.Id == id && w.IsActive);
 
-        if (wordLink == null)
+        if (wordLink?.Word == null)
             return new WordLinkShort();
         
         return new WordLinkShort()
@@ -31,12 +31,12 @@ public class WordLinkRepository(AppDbContext db) : IWordLinkRepository
     
     public WordLinkShort Insert(int wordId, string translation, int fromId, int toId, int userId)
     {
-        WordLink wordLink = db.WordLinks
+        WordLink? wordLink = db.WordLinks
             .Include(w => w.Word)
             .FirstOrDefault(w => 
                 w.WordId == wordId 
                 && w.LanguageId == toId
-                && w.Word.LanguageId == fromId 
+                && w.Word!.LanguageId == fromId 
                 && w.Word.IsActive
                 && w.IsActive);
 

@@ -19,7 +19,7 @@ public class WordDifficultyRepository(AppDbContext db, IEncryptionService encryp
                 .Where(w =>
                     w.CreatedById == userId
                     && w.DifficultyId == difficultyId 
-                    && w.Word.LanguageId == languageId
+                    && w.Word!.LanguageId == languageId
                     && w.IsActive
                     && w.Word.IsActive)
                 .Select(w => w.WordId)
@@ -35,7 +35,7 @@ public class WordDifficultyRepository(AppDbContext db, IEncryptionService encryp
         return db.WordDifficultyLogs.Where(w =>
                 w.CreatedById == userId
                 && w.DifficultyId == difficultyId 
-                && w.Word.LanguageId == languageId
+                && w.Word!.LanguageId == languageId
                 && w.IsActive
                 && w.Word.IsActive)
             .Select(w => w.WordId)

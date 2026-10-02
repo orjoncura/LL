@@ -7,9 +7,9 @@ public class Message
     public int? RecipientId { get; set; }
     public virtual User? Recipient { get; set; }
     
-    public string RecipientAddress { get; set; }
+    public string RecipientAddress { get; set; } = string.Empty;
     
-    public string Subject { get; set; }
+    public string Subject { get; set; } = string.Empty;
     public int StatusId { get; set; }
     public MessageStatus? Status { get; set; }
     

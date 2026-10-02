@@ -4,7 +4,7 @@ public class WordDefinition
 {
     public int Id { get; set; }
     
-    public string Value { get; set; }
+    public string Value { get; set; } = string.Empty;
     
     public int WordMeaningId { get; set; }
     public virtual WordMeaning? WordMeaning { get; set; }   

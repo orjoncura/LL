@@ -13,7 +13,7 @@ public class TextToSpeechService(IConfiguration configuration) : ITextToSpeechSe
     {
         var rawJson = configuration[Secrets.GoogleCredentialsJson] ?? string.Empty;
         
-        var credentials = GoogleCredential.FromJson(rawJson);
+        var credentials = CredentialFactory.FromJson<ServiceAccountCredential>(rawJson).ToGoogleCredential();
         var client = new TextToSpeechClientBuilder { Credential = credentials }.Build();
         
         var input = new SynthesisInput

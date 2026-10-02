@@ -6,12 +6,12 @@ namespace LL.Core.Models.ViewModels;
 
 public class WordViewModel
 {
-    public string Id {  get; set; }
+    public string Id {  get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Translation { get; set; } = string.Empty;
     public string Audio { get; set; } = string.Empty;
     public int ImportanceRatingId { get; set; }
-    public List<MeaningShort> Meanings { get; set; } 
+    public List<MeaningShort> Meanings { get; set; } = [];
 
     public WordViewModel(){}
     public WordViewModel(string id, string name, string translation, int importanceRatingId, List<MeaningShort> meanings)

@@ -31,12 +31,12 @@ public class WordRepository(AppDbContext db,
 
         var links = db.WordLinks
             .Include(w => w.Word)
-            .Include(w => w.Word.WordMeanings)            
+            .Include(w => w.Word!.WordMeanings)            
             .ThenInclude(w => w.WordDefinitions)
-            .Include(w => w.Word.WordMeanings)
+            .Include(w => w.Word!.WordMeanings)
             .ThenInclude(w => w.Type)
             .Where(w => 
-                names.Contains(w.Word.Name) 
+                names.Contains(w.Word!.Name) 
                 && w.Word.LanguageId == languageId 
                 && !wordDifficulties.Contains(w.WordId)
                 && w.IsActive).ToList();
@@ -74,9 +74,9 @@ public class WordRepository(AppDbContext db,
             .AsNoTracking()
             .Where(wl => wl.IsActive
                 && wl.LanguageId == sourceLanguageId
-                && wl.Word.IsActive
+                && wl.Word!.IsActive
                 && wl.Word.LanguageId == targetLanguageId)
-            .Select(wl => new { wl.Value, wl.Word.Name })
+            .Select(wl => new { wl.Value, wl.Word!.Name })
             .ToList();
 
         var bySourceGloss = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -108,11 +108,11 @@ public class WordRepository(AppDbContext db,
     {
         var words = db.WordLinks
             .Include(w => w.Word)
-            .Include(w => w.Word.WordMeanings)            
+            .Include(w => w.Word!.WordMeanings)            
             .ThenInclude(w => w.WordDefinitions)
-            .Include(w => w.Word.WordMeanings)
+            .Include(w => w.Word!.WordMeanings)
             .ThenInclude(w => w.Type)
-            .Where(w => w.Word.LanguageId == languageId
+            .Where(w => w.Word!.LanguageId == languageId
                 && (w.Word.ImportanceRatingId == (int)ImportanceRatingEnum.Medium 
                     || w.Word.ImportanceRatingId == (int)ImportanceRatingEnum.High)
                 && w.IsActive).ToList()
@@ -192,14 +192,14 @@ public class WordRepository(AppDbContext db,
                on courseWord.WordId equals wordLink.WordId
              where courseWord.ModuleId == moduleId 
                    && courseWord.IsActive
-                   && courseWord.Module.IsActive
+                   && courseWord.Module!.IsActive
                    && wordLink.IsActive  
-                   && wordLink.Word.IsActive 
+                   && wordLink.Word!.IsActive 
                    && wordLink.Word.IsActive 
              select wordLink)
-            .Include(w => w.Word.WordMeanings)
+            .Include(w => w.Word!.WordMeanings)
             .ThenInclude(w => w.WordDefinitions)
-            .Include(w => w.Word.WordMeanings)
+            .Include(w => w.Word!.WordMeanings)
             .ThenInclude(w => w.Type)
             .ToList();
 

@@ -43,10 +43,10 @@ namespace LL.CA.Configs
             //Singletons
             services.AddSingleton(
                 new TokenConfigModel(
-                    config[Secrets.JwtKey],
-                config[Secrets.JwtIssuer],
-                config[Secrets.JwtAudience],
-                config[Secrets.JwtExpiryMinutes]));
+                    config[Secrets.JwtKey] ?? string.Empty,
+                    config[Secrets.JwtIssuer] ?? string.Empty,
+                    config[Secrets.JwtAudience] ?? string.Empty,
+                    config[Secrets.JwtExpiryMinutes] ?? string.Empty));
 
             services.AddSingleton(new AgentModel(
                 config[Secrets.GeminiAPI] ?? string.Empty,

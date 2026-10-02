@@ -7,7 +7,7 @@ public class ResetPasswordRequest
     public int UserId { get; set; }
     public virtual User? User { get; set; }
     
-    public string IP { get; set; }
-    public string Token { get; set; }
+    public string IP { get; set; } = string.Empty;
+    public string Token { get; set; } = string.Empty;
     public DateTime CreatedDate { get; set; }     
 }

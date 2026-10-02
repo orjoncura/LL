@@ -6,7 +6,7 @@ namespace LL.Core.Models.Short;
 public class CourseShort
 {
     public int Id { get; set; }
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
     public int LanguageFromId { get; set; }
     public virtual string LanguageFrom => EnumHelper.GetEnumValueById<LanguageEnum>(LanguageFromId);
     public int LanguageToId { get; set; }

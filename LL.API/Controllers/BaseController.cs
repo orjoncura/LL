@@ -10,7 +10,7 @@ public class BaseController : Controller
     {
         get
         {
-            string userIdString = User.FindFirstValue("UserId");
+            string? userIdString = User.FindFirstValue("UserId");
             
             // Handle case where UserId is not found; perhaps throw an exception or return a default value.
             if (string.IsNullOrEmpty(userIdString))

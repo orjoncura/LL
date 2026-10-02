@@ -68,9 +68,9 @@ public static class DataFactory
         new()
         {
             Id = id,
-            Name = wl.Word.Name, 
+            Name = wl.Word!.Name, 
             Translation = wl.Value, 
             ImportanceRatingId = wl.Word.ImportanceRatingId,
-            Meanings = wl.Word.WordMeanings != null ? wl.Word.WordMeanings.Select(Convert).ToList() : null
+            Meanings = wl.Word.WordMeanings?.Select(Convert).ToList() ?? []
         };
 }

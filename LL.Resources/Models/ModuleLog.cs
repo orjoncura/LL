@@ -7,7 +7,7 @@ public class ModuleLog
     public virtual Module? Module { get; set; }
     public int CourseId { get; set; }
     public virtual Course? Course { get; set; }
-    public string Title { get; set; }
+    public string Title { get; set; } = string.Empty;
     public int TypeId { get; set; }
     public virtual ModuleType? Type { get; set; }
     public bool Unlocked { get; set; }

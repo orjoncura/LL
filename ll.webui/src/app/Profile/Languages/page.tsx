@@ -8,7 +8,7 @@ import SpinnerOverlay from '@/components/Spinner/SpinnerOverlay';
 import LanguageSelect from '@/components/Languages/LanguageSelect';
 import { AddLanguagePair, ActivateLanguagePair, GetLanguagePairs, GetLanguages } from '@/utils/Controllers/SecurityController';
 import { LanguageOptionViewModel, UserLanguageViewModel } from '@/utils/Models/models';
-import { languageName, localeFromKnownLanguage, setLocaleCookie } from '@/i18n/locale';
+import { languageName, localeFromKnownLanguage, normalizeLocale, setLocaleCookie } from '@/i18n/locale';
 import './page.css';
 
 export default function LanguagesPage() {
@@ -20,6 +20,16 @@ export default function LanguagesPage() {
   const [languageFromId, setLanguageFromId] = useState(0);
   const [languageToId, setLanguageToId] = useState(0);
   const [message, setMessage] = useState('');
+
+  const applyKnownLocale = (knownLanguageId: number) => {
+    const nextLocale = localeFromKnownLanguage(knownLanguageId);
+    const cookieValue = document.cookie.split('; ').find(item => item.startsWith('NEXT_LOCALE='))?.split('=')[1];
+    if (normalizeLocale(cookieValue) === nextLocale)
+      return false;
+
+    setLocaleCookie(nextLocale);
+    return true;
+  };
 
   const load = () => {
     setLoading(true);
@@ -34,6 +44,10 @@ export default function LanguagesPage() {
         if (active) {
           setLanguageFromId(active.languageFromId);
           setLanguageToId(active.languageToId);
+          if (applyKnownLocale(active.languageToId)) {
+            window.location.reload();
+            return;
+          }
         }
       })
       .finally(() => setLoading(false));
@@ -52,7 +66,7 @@ export default function LanguagesPage() {
   );
 
   const continueWith = (knownLanguageId: number) => {
-    setLocaleCookie(localeFromKnownLanguage(knownLanguageId));
+    applyKnownLocale(knownLanguageId);
     window.location.assign('/Course/Create');
   };
 
@@ -67,8 +81,10 @@ export default function LanguagesPage() {
       return;
     }
 
-    if (activePair?.languageFromId === languageFromId && activePair.languageToId === languageToId)
+    if (activePair?.languageFromId === languageFromId && activePair.languageToId === languageToId) {
+      continueWith(languageToId);
       return;
+    }
 
     setLoading(true);
     AddLanguagePair(languageFromId, languageToId)

@@ -13,7 +13,7 @@ public class ResetPasswordRequestRepository(AppDbContext db, IEncryptionService 
             && u.CreatedDate.Date.Day == date.Day) > attemptsLimit;
     
     public int GetUserIdByToken(string token) =>
-        db.ResetPasswordRequests.SingleOrDefault(u => u.Token == token).UserId;
+        db.ResetPasswordRequests.SingleOrDefault(u => u.Token == token)?.UserId ?? 0;
     
     public string Insert(int userId, string ip)
     {

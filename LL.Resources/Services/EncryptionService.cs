@@ -59,7 +59,7 @@ public class EncryptionService(IConfiguration configuration) : IEncryptionServic
     }
     public string Encrypt(int number)
     {
-        string encryptionKey = configuration[Secrets.EncryptionKey];
+        string encryptionKey = configuration[Secrets.EncryptionKey] ?? string.Empty;
         int half = encryptionKey.Length / 2;
         string key = encryptionKey.Substring(0, half);
         string iv = encryptionKey.Substring(half);
@@ -76,7 +76,7 @@ public class EncryptionService(IConfiguration configuration) : IEncryptionServic
     }
     public int Decrypt(string encrypted)
     {               
-        string encryptionKey = configuration[Secrets.EncryptionKey];
+        string encryptionKey = configuration[Secrets.EncryptionKey] ?? string.Empty;
         int half = encryptionKey.Length / 2;
         string key = encryptionKey.Substring(0, half);
         string iv = encryptionKey.Substring(half);

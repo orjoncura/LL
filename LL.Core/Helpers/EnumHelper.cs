@@ -31,7 +31,7 @@ public static class EnumHelper
         // Check if the id exists in the enum
         if (Enum.IsDefined(typeof(TEnum), id))
         {
-            return Enum.GetName(typeof(TEnum), id); // Return the name as a string
+            return Enum.GetName(typeof(TEnum), id) ?? string.Empty;
         }
 
         return string.Empty; // Return null or handle invalid ID

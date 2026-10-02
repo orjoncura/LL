@@ -2,9 +2,9 @@ namespace LL.Core.Models.ViewModels;
 
 public class ProfileViewModel
 {
-    public string Email { get; set; }
+    public string Email { get; set; } = string.Empty;
     
-    public DateTimeViewModel DateCreated { get; set; }
+    public DateTimeViewModel DateCreated { get; set; } = null!;
 
     public int LanguageFromId { get; set; }
 

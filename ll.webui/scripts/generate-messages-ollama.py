@@ -202,8 +202,8 @@ export function normalizeLocale(value?: string | null): AppLocale {{
   return 'en';
 }}
 
-export function localeFromKnownLanguage(languageFromId: number): AppLocale {{
-  return localeByLanguage[languageFromId] ?? 'en';
+export function localeFromKnownLanguage(knownLanguageId: number): AppLocale {{
+  return localeByLanguage[knownLanguageId] ?? 'en';
 }}
 
 export function setLocaleCookie(locale: AppLocale) {{

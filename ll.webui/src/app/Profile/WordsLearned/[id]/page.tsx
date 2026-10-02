@@ -31,9 +31,9 @@ export default function WordsLearned() {
         var difficultyId = +params.id;
         GetProfileDetails()
         .then(profile => {
-          if (!profile?.languageToId)
+          if (!profile?.languageFromId)
             return [];
-          return GetWordsByDifficulty(profile.languageToId, difficultyId);
+          return GetWordsByDifficulty(profile.languageFromId, difficultyId);
         })
         .then(words => setWords(Array.isArray(words) ? words : []))
         .finally(() => setLoading(false));
