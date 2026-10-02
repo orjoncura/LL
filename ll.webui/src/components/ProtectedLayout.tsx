@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { GetToken } from '@/utils/Security/AuthManager'
 import ServiceWorkerRegistration from './System/ServiceWorkerRegistration';
 import CourseReadyWatcher from './System/CourseReadyWatcher';
@@ -9,8 +10,10 @@ import { GetLanguagePairs } from '@/utils/Controllers/SecurityController';
 import { localeFromKnownLanguage, normalizeLocale, setLocaleCookie } from '@/i18n/locale';
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [hasMounted, setHasMounted] = useState(false);
   const [allowed, setAllowed] = useState(false);
+  const [hasActiveLanguage, setHasActiveLanguage] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
@@ -19,7 +22,15 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
     window.addEventListener('online', handleOnline);
     void SyncOfflineQueue();
 
-    const currentPath = window.location.pathname;
+    return () => window.removeEventListener('online', handleOnline);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setAllowed(false);
+    setHasActiveLanguage(false);
+
+    const currentPath = pathname || window.location.pathname;
     const isPublicPage = currentPath === '/' || currentPath.startsWith('/Security');
     const isLanguagePage = currentPath === '/Profile/Languages';
 
@@ -27,12 +38,16 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
       if (!isPublicPage)
         window.location.replace('/');
 
-      setAllowed(isPublicPage);
-      return () => window.removeEventListener('online', handleOnline);
+      if (!cancelled)
+        setAllowed(isPublicPage);
+      return () => { cancelled = true; };
     }
 
     GetLanguagePairs()
       .then(pairs => {
+        if (cancelled)
+          return;
+
         const active = Array.isArray(pairs) ? pairs.find(pair => pair.isActive) : undefined;
         if (!active) {
           if (!isLanguagePage)
@@ -41,6 +56,8 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
             setAllowed(true);
           return;
         }
+
+        setHasActiveLanguage(true);
 
         // languageToId is the language the user knows (UI locale).
         const locale = localeFromKnownLanguage(active.languageToId);
@@ -53,10 +70,19 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
         setAllowed(true);
       })
-      .catch(() => setAllowed(true));
+      .catch(() => {
+        if (cancelled)
+          return;
 
-    return () => window.removeEventListener('online', handleOnline);
-  }, []);
+        // Fail closed: without a confirmed language pair, only Languages is reachable.
+        if (!isLanguagePage)
+          window.location.replace('/Profile/Languages');
+        else
+          setAllowed(true);
+      });
+
+    return () => { cancelled = true; };
+  }, [pathname]);
 
   if (!hasMounted || !allowed) return null; 
 
@@ -64,7 +90,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
   return <>
     <ServiceWorkerRegistration/>
-    {signedIn && <CourseReadyWatcher />}
+    {signedIn && hasActiveLanguage && <CourseReadyWatcher />}
     {children}
   </>;
 }

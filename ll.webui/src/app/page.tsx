@@ -1,7 +1,7 @@
 "use client"
 
 import React, {useState, useRef, useEffect} from 'react';
-import { Authenticate} from '@/utils/Controllers/SecurityController'
+import { Authenticate, GetLanguagePairs} from '@/utils/Controllers/SecurityController'
 import { StoreToken } from '@/utils/Security/AuthManager'
 import { getEnv } from '@/utils/Models/EnvironmentVariables';
 import { IsValidEmail, IsValidPassword } from "@/utils/Security/Validators";
@@ -61,7 +61,16 @@ export default function Login() {
                 if (tokenModel.token != null && tokenModel.token.length > 1) {
 
                     StoreToken(tokenModel.token);
-                    router.push('/Course/Create', { scroll: false });
+                    GetLanguagePairs()
+                        .then(pairs => {
+                            const active = Array.isArray(pairs) ? pairs.find(pair => pair.isActive) : undefined;
+                            router.push(active ? '/Course/Create' : '/Profile/Languages', { scroll: false });
+                        })
+                        .catch(() => {
+                            router.push('/Profile/Languages', { scroll: false });
+                        })
+                        .finally(() => setLoading(false));
+                    return;
 
                 } else {
                     showFeedback(t('common.error'), t('login.mismatch'));

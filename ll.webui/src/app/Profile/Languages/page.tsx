@@ -6,14 +6,17 @@ import { Container, Row, Col, Button } from 'react-bootstrap';
 import Navbar from '@/components/Navbar/Navbar';
 import SpinnerOverlay from '@/components/Spinner/SpinnerOverlay';
 import LanguageSelect from '@/components/Languages/LanguageSelect';
-import { AddLanguagePair, ActivateLanguagePair, GetLanguagePairs, GetLanguages } from '@/utils/Controllers/SecurityController';
+import { useRouter } from 'next/navigation';
+import { AddLanguagePair, ActivateLanguagePair, GetLanguagePairs, GetLanguages, LogOut } from '@/utils/Controllers/SecurityController';
 import { LanguageOptionViewModel, UserLanguageViewModel } from '@/utils/Models/models';
+import { RemoveToken } from '@/utils/Security/AuthManager';
 import { languageName, localeFromKnownLanguage, normalizeLocale, setLocaleCookie } from '@/i18n/locale';
 import './page.css';
 
 export default function LanguagesPage() {
   const t = useTranslations();
   const locale = useLocale();
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [languages, setLanguages] = useState<LanguageOptionViewModel[]>([]);
   const [pairs, setPairs] = useState<UserLanguageViewModel[]>([]);
@@ -140,6 +143,25 @@ export default function LanguagesPage() {
     setLanguageFromId(languageId);
   };
 
+  const logout = () => {
+    setLoading(true);
+    LogOut()
+      .then(isSuccessful => {
+        if (!isSuccessful) {
+          setMessage(t('common.requestError'));
+          setLoading(false);
+          return;
+        }
+
+        RemoveToken();
+        router.push('/', { scroll: false });
+      })
+      .catch(() => {
+        setMessage(t('common.serverError'));
+        setLoading(false);
+      });
+  };
+
   return (
     <div>
       {hasPair && <Navbar />}
@@ -195,6 +217,11 @@ export default function LanguagesPage() {
               <Button variant="primary" className="mainBtn w-100" onClick={savePair}>
                 {t('languages.add')}
               </Button>
+              {!hasPair && (
+                <Button variant="link" className="mainLink w-100 mt-3" onClick={logout}>
+                  {t('nav.logout')}
+                </Button>
+              )}
             </div>
           </Col>
         </Row>

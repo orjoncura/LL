@@ -8,7 +8,9 @@ export interface EnvironmentVariables {
 export interface ApiResponse {
   status: number;
   ok: boolean;
-  json: any;
+  headers: Headers;
+  json: () => Promise<any>;
+  text: () => Promise<string>;
 }
 
 export interface ApiError {
