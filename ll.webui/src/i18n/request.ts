@@ -1,10 +1,15 @@
 import {getRequestConfig} from 'next-intl/server';
-import {cookies} from 'next/headers';
-import {normalizeLocale} from './locale';
+import {cookies, headers} from 'next/headers';
+import {localeFromAcceptLanguage, normalizeLocale} from './locale';
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
-  const locale = normalizeLocale(cookieStore.get('NEXT_LOCALE')?.value);
+  const cookieValue = cookieStore.get('NEXT_LOCALE')?.value;
+  const hasSelectedLocale = Boolean(cookieValue) && normalizeLocale(cookieValue) === cookieValue;
+
+  const locale = hasSelectedLocale
+    ? normalizeLocale(cookieValue)
+    : localeFromAcceptLanguage((await headers()).get('accept-language'));
 
   return {
     locale,
