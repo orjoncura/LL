@@ -84,14 +84,15 @@ public class AgentServiceTest
 public class TextToSpeechServiceTest
 {
     [Fact]
-    public void CreateAudio_WithoutCredentials_ShouldThrow()
+    public void CreateAudio_WithoutCredentials_FallsBackToTranslateTts()
     {
         var mockConfiguration = new Mock<IConfiguration>();
         mockConfiguration.Setup(c => c[Secrets.GoogleCredentialsJson]).Returns((string?)null);
 
         var service = new TextToSpeechService(mockConfiguration.Object);
 
-        Assert.ThrowsAny<Exception>(() =>
-            service.CreateAudio("hola", LL.Core.Enums.LanguageEnum.Spanish));
+        var audio = service.CreateAudio("hola", LL.Core.Enums.LanguageEnum.Spanish);
+
+        Assert.NotEmpty(audio);
     }
 }

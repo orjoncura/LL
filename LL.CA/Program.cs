@@ -176,11 +176,13 @@ public class Program
                 await db.SaveChangesAsync();
                 saved++;
                 Console.WriteLine($"Saved sound for '{word.Name}' ({audio.Length} bytes)");
+                await Task.Delay(250);
             }
             catch (Exception ex)
             {
                 failed++;
                 Console.WriteLine($"Failed '{word.Name}': {ex.Message}");
+                await Task.Delay(1000);
             }
         }
 
