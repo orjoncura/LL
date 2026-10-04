@@ -127,10 +127,12 @@
     "easy": "Fácil",
     "answer": "Resposta",
     "flip": "Virar card",
+    "playAudio": "Reproduzir áudio",
     "noTranslation": "Nenhuma tradução disponível",
     "emptyText": "O texto não pode estar vazio.",
     "creating": "Algo emocionante está chegando… um novo curso para {title} está a caminho!",
-    "createFailed": "Falha ao criar o curso"
+    "createFailed": "Falha ao criar o curso",
+    "search": "Buscar cursos"
   },
   "install": {
     "install": "Instalar App e Ativar Notificações",

@@ -1,7 +1,7 @@
 import { motion, useMotionValue, useTransform, PanInfo } from "framer-motion";
-import { useState } from "react";
+import { useState, type MouseEvent as ReactMouseEvent } from "react";
 import { useTranslations } from "next-intl";
-import { RotateCw } from "lucide-react";
+import { RotateCw, Volume2 } from "lucide-react";
 import "./SwipeCard.css";
 
 interface SwipeCardProps {
@@ -13,10 +13,12 @@ interface SwipeCardProps {
   };
   difficulty?: "easy" | "medium" | "hard";
   onSwipe: (direction: "left" | "right") => void;
+  onFlip?: () => void;
+  onPlayAudio?: () => void;
   direction: number;
 }
 
-export function SwipeCard({ card, difficulty, onSwipe, direction }: SwipeCardProps) {
+export function SwipeCard({ card, difficulty, onSwipe, onFlip, onPlayAudio, direction }: SwipeCardProps) {
   const t = useTranslations();
   const [isFlipped, setIsFlipped] = useState(false);
   const x = useMotionValue(0);
@@ -30,6 +32,16 @@ export function SwipeCard({ card, difficulty, onSwipe, direction }: SwipeCardPro
     } else if (info.offset.x < -threshold) {
       onSwipe("left");
     }
+  };
+
+  const handleFlip = (flipped: boolean) => {
+    setIsFlipped(flipped);
+    onFlip?.();
+  };
+
+  const handlePlayAudio = (event: ReactMouseEvent) => {
+    event.stopPropagation();
+    onPlayAudio?.();
   };
 
   const difficultyLabels = {
@@ -60,7 +72,7 @@ export function SwipeCard({ card, difficulty, onSwipe, direction }: SwipeCardPro
       >
         <div className="swipe-card-face swipe-card-front">
           <button
-            onClick={() => setIsFlipped(true)}
+            onClick={() => handleFlip(true)}
             className="flip-button"
             title={t('courses.flip')}
           >
@@ -71,13 +83,24 @@ export function SwipeCard({ card, difficulty, onSwipe, direction }: SwipeCardPro
               {difficultyLabels[difficulty]}
             </div>
           )}
-          <h2 className="card-title">{card.title}</h2>
+          <div className="card-title-row">
+            <h2 className="card-title">{card.title}</h2>
+            <button
+              type="button"
+              onClick={handlePlayAudio}
+              className="sound-button"
+              title={t('courses.playAudio')}
+              aria-label={t('courses.playAudio')}
+            >
+              <Volume2 className="icon-sound" />
+            </button>
+          </div>
           <p className="card-description">{card.description}</p>
         </div>
 
         <div className="swipe-card-face swipe-card-back">
           <button
-            onClick={() => setIsFlipped(false)}
+            onClick={() => handleFlip(false)}
             className="flip-button"
             title={t('courses.flip')}
           >

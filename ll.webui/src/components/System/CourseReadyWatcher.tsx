@@ -7,8 +7,10 @@ import { SendLocalNotifications } from '@/utils/System/Notification';
 import { useToast } from '@/components/Toast/Toast';
 import {
   COURSE_GENERATION_STARTED_EVENT,
+  COURSE_WATCH_REQUESTED_EVENT,
   firstExerciseReadyMessage,
   isCourseStillGenerating,
+  publishCoursesUpdated,
   readCourseIds,
   writeCourseIds,
 } from '@/utils/Course/courseGeneration';
@@ -106,6 +108,8 @@ export default function CourseReadyWatcher() {
       if (cancelled || courses == null)
         return;
 
+      publishCoursesUpdated(courses);
+
       const seenWithoutModules = readCourseIds('seen');
 
       for (const course of courses) {
@@ -133,8 +137,12 @@ export default function CourseReadyWatcher() {
       writeCourseIds('seen', seenWithoutModules);
       flushPendingToasts(courses);
 
-      const stillGenerating = courses.some(isCourseStillGenerating);
-      if (stillGenerating || Date.now() < graceUntil)
+      // Only keep polling until first modules appear (toast job). Full module
+      // generation is tracked on ModuleNavigator via isCompleted.
+      const waitingForFirstModules = courses.some(
+        (course) => !course.hasModules && isCourseStillGenerating(course)
+      );
+      if (waitingForFirstModules || Date.now() < graceUntil)
         ensurePolling();
       else
         stopPolling();
@@ -146,19 +154,32 @@ export default function CourseReadyWatcher() {
       void tick();
     };
 
+    const onWatchRequested = () => {
+      ensurePolling();
+      void tick();
+    };
+
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible')
+      if (document.visibilityState !== 'visible')
+        return;
+
+      // Only refresh when we already have a reason to watch.
+      if (intervalId || readCourseIds('pending').size > 0 || readCourseIds('seen').size > 0)
         void tick();
     };
 
     window.addEventListener(COURSE_GENERATION_STARTED_EVENT, onGenerationStarted);
+    window.addEventListener(COURSE_WATCH_REQUESTED_EVENT, onWatchRequested);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    void tick();
+
+    if (readCourseIds('pending').size > 0 || readCourseIds('seen').size > 0)
+      void tick();
 
     return () => {
       cancelled = true;
       stopPolling();
       window.removeEventListener(COURSE_GENERATION_STARTED_EVENT, onGenerationStarted);
+      window.removeEventListener(COURSE_WATCH_REQUESTED_EVENT, onWatchRequested);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);

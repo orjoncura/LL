@@ -9,6 +9,8 @@ import { WordViewModel } from "@/utils/Models/models";
 import { StreamAudio } from "@/utils/Controllers/CourseController";
 import "./Flashcards.css";
 
+const FLIP_HINT_STORAGE_KEY = "flashcards-flip-hint-seen";
+
 interface FlashcardViewerProps {
   words: WordViewModel[];
 }
@@ -18,13 +20,22 @@ export function FlashcardViewer({ words }: FlashcardViewerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [ratings, setRatings] = useState<Record<string, "easy" | "medium" | "hard">>({});
-
-  const currentWordId = words[currentIndex]?.id;
+  const [showFlipHint, setShowFlipHint] = useState(false);
 
   useEffect(() => {
-    if (!currentWordId) return;
-    void StreamAudio(currentWordId);
-  }, [currentWordId]);
+    setShowFlipHint(localStorage.getItem(FLIP_HINT_STORAGE_KEY) !== "1");
+  }, []);
+
+  const handleFlip = () => {
+    if (!showFlipHint) return;
+    localStorage.setItem(FLIP_HINT_STORAGE_KEY, "1");
+    setShowFlipHint(false);
+  };
+
+  const handlePlayAudio = () => {
+    const wordId = words[currentIndex]?.id;
+    if (wordId) void StreamAudio(wordId);
+  };
 
   const handleSwipe = (swipeDirection: "left" | "right") => {
     if (swipeDirection === "right" && currentIndex < words.length - 1) {
@@ -83,9 +94,11 @@ export function FlashcardViewer({ words }: FlashcardViewerProps) {
   return (
     <div className="flashcard-viewer">
       <div className="flashcard-instructions">
-        <p className="flashcard-instructions-text">
-          {t('courses.swipeHint')}
-        </p>
+        {showFlipHint && (
+          <p className="flashcard-instructions-text">
+            {t('courses.swipeHint')}
+          </p>
+        )}
         <p className="flashcard-counter">
           {t('courses.cardCount', { current: currentIndex + 1, total: words.length })}
         </p>
@@ -98,6 +111,8 @@ export function FlashcardViewer({ words }: FlashcardViewerProps) {
             card={cardData}
             difficulty={currentRating}
             onSwipe={handleSwipe}
+            onFlip={handleFlip}
+            onPlayAudio={handlePlayAudio}
             direction={direction}
           />
         </AnimatePresence>

@@ -9,7 +9,11 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { CourseViewModel } from '@/utils/Models/models';
 import { GetCourses, DeleteCourseById } from '@/utils/Controllers/CourseController'
-import { isCourseStillGenerating } from '@/utils/Course/courseGeneration'
+import {
+  COURSES_UPDATED_EVENT,
+  isCourseStillGenerating,
+  requestCourseWatch,
+} from '@/utils/Course/courseGeneration'
 
 import './page.css';
 
@@ -40,16 +44,19 @@ export default function CourseList() {
   const lastCourseRef = useRef<HTMLDivElement | null>(null);
   const loadingMoreRef = useRef(false);
   const coursesRef = useRef<CourseViewModel[]>([]);
+  const searchRef = useRef('');
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [courses, setCourses] = useState<CourseViewModel[]>([]);
   const [hasMore, setHasMore] = useState(false);
+  const [search, setSearch] = useState('');
   const [fbTitle, setfbhTitle] = useState('');
   const [fbBody, setfbhBody] = useState('');
   const [onFeedBackViewClick, setOnFeedBackViewClick] = useState<(() => void) | undefined>(undefined);
 
   const router = useRouter();
   coursesRef.current = courses;
+  searchRef.current = search;
 
   const showFeedback = (title: string, body:string, onClick?: Function) => {
       if (feedbackViewRef.current) {
@@ -62,42 +69,17 @@ export default function CourseList() {
       }
   };
 
-  const loadCourses = async (showSpinner = false) => {
-    if (showSpinner) setLoading(true);
-
-    try {
-      const targetCount = Math.max(coursesRef.current.length, PAGE_SIZE);
-      let loaded: CourseViewModel[] = [];
-      let pageHasMore = true;
-
-      while (loaded.length < targetCount && pageHasMore) {
-        const take = Math.min(50, targetCount - loaded.length);
-        const page = await GetCourses(loaded.length, take);
-
-        if (!page.courses.length) {
-          pageHasMore = false;
-          break;
-        }
-
-        loaded = loaded.concat(page.courses);
-        pageHasMore = page.hasMore;
-      }
-
-      setCourses(loaded);
-      setHasMore(pageHasMore);
-    } finally {
-      if (showSpinner) setLoading(false);
-    }
-  };
-
   const loadMoreCourses = () => {
     if (loadingMoreRef.current || !hasMore) return;
 
     loadingMoreRef.current = true;
     setLoadingMore(true);
 
-    GetCourses(coursesRef.current.length, PAGE_SIZE)
+    const searchTerm = searchRef.current;
+    GetCourses(coursesRef.current.length, PAGE_SIZE, searchTerm)
       .then((page) => {
+        if (searchRef.current !== searchTerm) return;
+
         setCourses((current) => {
           const existingIds = new Set(current.map((course) => course.id));
           const nextCourses = page.courses.filter((course) => !existingIds.has(course.id));
@@ -111,18 +93,72 @@ export default function CourseList() {
       });
   };
 
-  let hasFetchedData = false;
   useEffect(() => {
+    let cancelled = false;
+    const showSpinner = coursesRef.current.length === 0;
 
-      if(hasFetchedData == false){
-        hasFetchedData = true;
-        loadCourses(true);
-      }
-    
+    if (showSpinner)
+      setLoading(true);
+
+    loadingMoreRef.current = false;
+    setLoadingMore(false);
+    setHasMore(false);
+
+    GetCourses(0, PAGE_SIZE, search)
+      .then((page) => {
+        if (cancelled) return;
+        setCourses(page.courses);
+        setHasMore(page.hasMore);
+
+        // Ask the global watcher to poll only when something is still generating.
+        if (page.courses.some((course) => !course.hasModules && isCourseStillGenerating(course)))
+          requestCourseWatch();
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [search]);
+
+  useEffect(() => {
+    const onCoursesUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<{ courses?: CourseViewModel[] }>).detail;
+      const updated = detail?.courses;
+      if (!updated?.length) return;
+
+      setCourses((current) => {
+        if (!current.length) return current;
+
+        const byId = new Map(updated.map((course) => [course.id, course]));
+        let changed = false;
+        const next = current.map((course) => {
+          const fresh = byId.get(course.id);
+          if (!fresh) return course;
+          if (
+            fresh.status === course.status
+            && fresh.hasModules === course.hasModules
+            && fresh.isCompleted === course.isCompleted
+            && fresh.title === course.title
+          ) {
+            return course;
+          }
+          changed = true;
+          return { ...course, ...fresh };
+        });
+
+        return changed ? next : current;
+      });
+    };
+
+    window.addEventListener(COURSES_UPDATED_EVENT, onCoursesUpdated);
+    return () => window.removeEventListener(COURSES_UPDATED_EVENT, onCoursesUpdated);
   }, []);
 
   useEffect(() => {
-    if (!hasMore || loadingMore) return;
+    if (!hasMore || loadingMore || loading) return;
 
     const lastCourseElement = lastCourseRef.current;
     if (!lastCourseElement) return;
@@ -138,35 +174,7 @@ export default function CourseList() {
     observer.observe(lastCourseElement);
 
     return () => observer.disconnect();
-  }, [hasMore, loadingMore, courses.length]);
-
-  const hasGeneratingCourses = courses.some(course => isCourseStillGenerating(course));
-
-  useEffect(() => {
-    if (!hasGeneratingCourses) return;
-
-    const intervalId = window.setInterval(() => {
-      loadCourses(false);
-    }, 4000);
-
-    return () => window.clearInterval(intervalId);
-  }, [hasGeneratingCourses]);
-
-  useEffect(() => {
-    const refreshOnFocus = () => loadCourses(false);
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible')
-        refreshOnFocus();
-    };
-
-    window.addEventListener('focus', refreshOnFocus);
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    return () => {
-      window.removeEventListener('focus', refreshOnFocus);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
-  }, []);
+  }, [hasMore, loadingMore, loading, courses.length, search]);
   
   const DeleteCourse = async (id: string) => {
       setLoading(true);
@@ -214,6 +222,14 @@ export default function CourseList() {
       <div className="course-list-page">
         <div className="course-list-inner">
           <h1 className="course-list-title mainTxt">{t('courses.available')}</h1>
+          <input
+            type="search"
+            className="course-list-search mainTxt"
+            placeholder={t('courses.search')}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            aria-label={t('courses.search')}
+          />
           <div className="course-list-items">
             {courses.map((course, index) => (
               <div

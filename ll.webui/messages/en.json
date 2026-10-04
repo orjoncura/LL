@@ -127,10 +127,12 @@
     "easy": "Easy",
     "answer": "Answer",
     "flip": "Flip card",
+    "playAudio": "Play audio",
     "noTranslation": "No translation available",
     "emptyText": "Text can not be empty.",
     "creating": "Something exciting is coming… a brand new course for {title} is on the way!",
-    "createFailed": "Course creation failed"
+    "createFailed": "Course creation failed",
+    "search": "Search courses"
   },
   "install": {
     "install": "Install App & Enable Notifications",

@@ -127,10 +127,12 @@
     "easy": "Fácil",
     "answer": "Respuesta",
     "flip": "Girar tarjeta",
+    "playAudio": "Reproducir audio",
     "noTranslation": "No hay traducción disponible",
     "emptyText": "El texto no puede estar vacío.",
     "creating": "Se está creando un curso nuevo para {title}.",
-    "createFailed": "No se pudo crear el curso"
+    "createFailed": "No se pudo crear el curso",
+    "search": "Buscar cursos"
   },
   "install": {
     "install": "Instalar la app y activar avisos",

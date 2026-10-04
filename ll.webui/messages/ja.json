@@ -127,10 +127,12 @@
     "easy": "簡単",
     "answer": "答え",
     "flip": "カードを裏返す",
+    "playAudio": "音声を再生",
     "noTranslation": "翻訳はありません",
     "emptyText": "テキストを入力してください。",
     "creating": "新しい体験がもうすぐ… {title} の新しいコースを準備中です！",
-    "createFailed": "コースの作成に失敗しました"
+    "createFailed": "コースの作成に失敗しました",
+    "search": "コースを検索"
   },
   "install": {
     "install": "アプリをインストールして通知を有効にする",

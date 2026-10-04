@@ -127,10 +127,12 @@
     "easy": "Lätt",
     "answer": "Svar",
     "flip": "Vänd kortet",
+    "playAudio": "Spela ljud",
     "noTranslation": "Ingen översättning tillgänglig",
     "emptyText": "Texten kan inte vara tom.",
     "creating": "Något spännande är på väg… en helt ny kurs för {title} är snart här!",
-    "createFailed": "Kursen kunde inte skapas"
+    "createFailed": "Kursen kunde inte skapas",
+    "search": "Sök kurser"
   },
   "install": {
     "install": "Installera appen & aktivera aviseringar",

@@ -127,10 +127,12 @@
     "easy": "Łatwe",
     "answer": "Odpowiedź",
     "flip": "Obróć kartę",
+    "playAudio": "Odtwórz audio",
     "noTranslation": "Brak dostępnego tłumaczenia",
     "emptyText": "Tekst nie może być pusty.",
     "creating": "Coś ekscytującego nadchodzi… zupełnie nowy kurs dla {title} jest już w drodze!",
-    "createFailed": "Tworzenie kursu nie powiodło się"
+    "createFailed": "Tworzenie kursu nie powiodło się",
+    "search": "Szukaj kursów"
   },
   "install": {
     "install": "Zainstaluj aplikację i włącz powiadomienia",

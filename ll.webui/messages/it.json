@@ -127,10 +127,12 @@
     "easy": "Facile",
     "answer": "Risposta",
     "flip": "Gira la card",
+    "playAudio": "Riproduci audio",
     "noTranslation": "Nessuna traduzione disponibile",
     "emptyText": "Il testo non può essere vuoto.",
     "creating": "Qualcosa di entusiasmante sta arrivando… un nuovissimo corso per {title} è in arrivo!",
-    "createFailed": "Creazione del corso fallita"
+    "createFailed": "Creazione del corso fallita",
+    "search": "Cerca corsi"
   },
   "install": {
     "install": "Installa l'App e Abilita le Notifiche",

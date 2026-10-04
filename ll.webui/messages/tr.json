@@ -127,10 +127,12 @@
     "easy": "Kolay",
     "answer": "Cevap",
     "flip": "Kartı çevir",
+    "playAudio": "Sesi çal",
     "noTranslation": "Çeviri mevcut değil",
     "emptyText": "Metin boş olamaz.",
     "creating": "Heyecan verici bir şey geliyor… {title} için yepyeni bir kurs yolda!",
-    "createFailed": "Kurs oluşturma başarısız oldu"
+    "createFailed": "Kurs oluşturma başarısız oldu",
+    "search": "Kurs ara"
   },
   "install": {
     "install": "Uygulamayı Yükle ve Bildirimleri Etkinleştir",

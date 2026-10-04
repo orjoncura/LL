@@ -127,10 +127,12 @@
     "easy": "Rahisi",
     "answer": "Jibu",
     "flip": "Geuza kadi",
+    "playAudio": "Cheza sauti",
     "noTranslation": "Hakuna tafsiri inayopatikana",
     "emptyText": "Maandishi hayawezi kuwa tupu.",
     "creating": "Kitu cha kusisimua kinakuja… kozi mpya kabisa ya {title} inakuja!",
-    "createFailed": "Uundaji wa kozi umefeli"
+    "createFailed": "Uundaji wa kozi umefeli",
+    "search": "Tafuta kozi"
   },
   "install": {
     "install": "Sakinisha Programu & Washa Arifa",

@@ -47,16 +47,38 @@ export async function CreateModules(request: CreateModulesRequest): Promise<Crea
     return response;
 }
 
-export async function GetCourses(skip = 0, take = 5): Promise<CoursesPageViewModel> {
-  const response = await GET<CoursesPageViewModel>(
-    `/Course/GetCourses?skip=${encodeURIComponent(String(skip))}&take=${encodeURIComponent(String(take))}`
-  );
+const coursesInFlight = new Map<string, Promise<CoursesPageViewModel>>();
 
-  if (!response || !Array.isArray(response.courses)) {
-    return { courses: [], totalCount: 0, hasMore: false };
-  }
+export async function GetCourses(skip = 0, take = 5, search = ''): Promise<CoursesPageViewModel> {
+  const trimmedSearch = search.trim();
+  const key = `${skip}:${take}:${trimmedSearch}`;
+  const existing = coursesInFlight.get(key);
+  if (existing)
+    return existing;
 
-  return response;
+  const request = (async () => {
+    try {
+      const params = new URLSearchParams({
+        skip: String(skip),
+        take: String(take),
+      });
+      if (trimmedSearch)
+        params.set('search', trimmedSearch);
+
+      const response = await GET<CoursesPageViewModel>(`/Course/GetCourses?${params.toString()}`);
+
+      if (!response || !Array.isArray(response.courses)) {
+        return { courses: [], totalCount: 0, hasMore: false };
+      }
+
+      return response;
+    } finally {
+      coursesInFlight.delete(key);
+    }
+  })();
+
+  coursesInFlight.set(key, request);
+  return request;
 }
 
 export async function GetCourseById(courseId: string): Promise<CourseViewModel | null> {

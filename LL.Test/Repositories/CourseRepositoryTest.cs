@@ -197,4 +197,29 @@ public class CourseRepositoryTest
         Assert.Single(secondPage.Courses);
         Assert.Equal(twoItems.Courses[1].Id, secondPage.Courses[0].Id);
     }
+
+    [Fact]
+    public void GetCoursesByUserId_ShouldFilterByTitleSearch()
+    {
+        var userId = 1;
+        var unique = Guid.NewGuid().ToString("N")[..8];
+        _courseRepository.Insert(
+            $"Alpha Search {unique}",
+            $"search-alpha-{unique}",
+            (int)LanguageEnum.Spanish,
+            (int)LanguageEnum.English,
+            userId);
+        _courseRepository.Insert(
+            $"Beta Other {unique}",
+            $"search-beta-{unique}",
+            (int)LanguageEnum.Spanish,
+            (int)LanguageEnum.English,
+            userId);
+
+        var page = _courseRepository.GetCoursesByUserId(userId, 0, 50, $"alpha search {unique}");
+
+        Assert.Contains(page.Courses, course => course.Title.Contains(unique, StringComparison.OrdinalIgnoreCase));
+        Assert.All(page.Courses, course => Assert.Contains("alpha", course.Title, StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(page.Courses, course => course.Title.Contains($"Beta Other {unique}", StringComparison.OrdinalIgnoreCase));
+    }
 }

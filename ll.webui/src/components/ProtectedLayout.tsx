@@ -27,8 +27,6 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     let cancelled = false;
-    setAllowed(false);
-    setHasActiveLanguage(false);
 
     const currentPath = pathname || window.location.pathname;
     const isPublicPage = currentPath === '/' || currentPath.startsWith('/Security');
@@ -38,11 +36,15 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
       if (!isPublicPage)
         window.location.replace('/');
 
-      if (!cancelled)
+      if (!cancelled) {
+        setHasActiveLanguage(false);
         setAllowed(isPublicPage);
+      }
       return () => { cancelled = true; };
     }
 
+    // Keep the current page mounted while auth/language is revalidated so
+    // child effects (e.g. CourseList fetch) are not torn down and re-run.
     GetLanguagePairs()
       .then(pairs => {
         if (cancelled)
@@ -50,6 +52,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
         const active = Array.isArray(pairs) ? pairs.find(pair => pair.isActive) : undefined;
         if (!active) {
+          setHasActiveLanguage(false);
           if (!isLanguagePage)
             window.location.replace('/Profile/Languages');
           else
@@ -71,6 +74,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
         if (cancelled)
           return;
 
+        setHasActiveLanguage(false);
         // Fail closed: without a confirmed language pair, only Languages is reachable.
         if (!isLanguagePage)
           window.location.replace('/Profile/Languages');

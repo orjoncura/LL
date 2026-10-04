@@ -127,10 +127,12 @@
     "easy": "Mudah",
     "answer": "Jawaban",
     "flip": "Balik kartu",
+    "playAudio": "Putar audio",
     "noTranslation": "Terjemahan tidak tersedia",
     "emptyText": "Teks tidak boleh kosong.",
     "creating": "Sesuatu yang menarik akan datang… kursus baru untuk {title} sedang dalam perjalanan!",
-    "createFailed": "Pembuatan kursus gagal"
+    "createFailed": "Pembuatan kursus gagal",
+    "search": "Cari kursus"
   },
   "install": {
     "install": "Instal Aplikasi & Aktifkan Notifikasi",

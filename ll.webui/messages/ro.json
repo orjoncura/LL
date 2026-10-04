@@ -127,10 +127,12 @@
     "easy": "Ușor",
     "answer": "Răspuns",
     "flip": "Întoarce cardul",
+    "playAudio": "Redă audio",
     "noTranslation": "Nu există traducere disponibilă",
     "emptyText": "Textul nu poate fi gol.",
     "creating": "Se pregătește ceva interesant... un curs complet nou pentru {title} este pe drum!",
-    "createFailed": "Crearea cursului a eșuat"
+    "createFailed": "Crearea cursului a eșuat",
+    "search": "Caută cursuri"
   },
   "install": {
     "install": "Instalează aplicația și activează notificările",

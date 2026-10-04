@@ -127,10 +127,12 @@
     "easy": "Dễ",
     "answer": "Đáp án",
     "flip": "Lật thẻ",
+    "playAudio": "Phát âm thanh",
     "noTranslation": "Không có bản dịch",
     "emptyText": "Văn bản không được để trống.",
     "creating": "Một điều thú vị đang đến… khóa học hoàn toàn mới cho {title} đang được chuẩn bị!",
-    "createFailed": "Tạo khóa học thất bại"
+    "createFailed": "Tạo khóa học thất bại",
+    "search": "Tìm kiếm khóa học"
   },
   "install": {
     "install": "Cài đặt ứng dụng & Bật thông báo",

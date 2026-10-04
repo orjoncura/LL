@@ -127,10 +127,12 @@
     "easy": "Makkelijk",
     "answer": "Antwoord",
     "flip": "Kaart omdraaien",
+    "playAudio": "Audio afspelen",
     "noTranslation": "Geen vertaling beschikbaar",
     "emptyText": "Tekst mag niet leeg zijn.",
     "creating": "Er komt iets spannends aan… een gloednieuwe cursus voor {title} is onderweg!",
-    "createFailed": "Cursus aanmaken mislukt"
+    "createFailed": "Cursus aanmaken mislukt",
+    "search": "Cursussen zoeken"
   },
   "install": {
     "install": "App installeren & meldingen inschakelen",

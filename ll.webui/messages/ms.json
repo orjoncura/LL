@@ -127,10 +127,12 @@
     "easy": "Mudah",
     "answer": "Jawapan",
     "flip": "Terbalikkan kad",
+    "playAudio": "Main audio",
     "noTranslation": "Tiada terjemahan tersedia",
     "emptyText": "Teks tidak boleh kosong.",
     "creating": "Sesuatu yang menarik akan datang… kursus baharu untuk {title} sedang dalam perjalanan!",
-    "createFailed": "Kegagalan mencipta kursus"
+    "createFailed": "Kegagalan mencipta kursus",
+    "search": "Cari kursus"
   },
   "install": {
     "install": "Pasang Apl & Aktifkan Pemberitahuan",

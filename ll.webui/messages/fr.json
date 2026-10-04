@@ -127,10 +127,12 @@
     "easy": "Facile",
     "answer": "Réponse",
     "flip": "Retourner la carte",
+    "playAudio": "Lire l’audio",
     "noTranslation": "Aucune traduction disponible",
     "emptyText": "Le texte ne peut pas être vide.",
     "creating": "Quelque chose d'excitant arrive... un tout nouveau cours pour {title} est en route !",
-    "createFailed": "Échec de la création du cours"
+    "createFailed": "Échec de la création du cours",
+    "search": "Rechercher des cours"
   },
   "install": {
     "install": "Installer l'application et activer les notifications",

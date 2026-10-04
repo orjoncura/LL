@@ -127,10 +127,12 @@
     "easy": "Einfach",
     "answer": "Antwort",
     "flip": "Karte umdrehen",
+    "playAudio": "Audio abspielen",
     "noTranslation": "Keine Übersetzung verfügbar",
     "emptyText": "Der Text darf nicht leer sein.",
     "creating": "Etwas Spannendes kommt bald… ein brandneuer Kurs für {title} ist in Arbeit!",
-    "createFailed": "Kurserstellung fehlgeschlagen"
+    "createFailed": "Kurserstellung fehlgeschlagen",
+    "search": "Kurse suchen"
   },
   "install": {
     "install": "App installieren & Benachrichtigungen aktivieren",

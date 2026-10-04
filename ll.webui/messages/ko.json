@@ -127,10 +127,12 @@
     "easy": "쉬움",
     "answer": "정답",
     "flip": "카드 뒤집기",
+    "playAudio": "오디오 재생",
     "noTranslation": "번역 정보가 없습니다",
     "emptyText": "텍스트를 입력해야 합니다.",
     "creating": "곧 새로운 소식이 찾아옵니다… {title}을(를) 위한 새로운 강좌가 준비 중입니다!",
-    "createFailed": "강좌 생성 실패"
+    "createFailed": "강좌 생성 실패",
+    "search": "강좌 검색"
   },
   "install": {
     "install": "앱 설치 및 알림 설정",

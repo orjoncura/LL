@@ -179,10 +179,11 @@ namespace LL.API.Controllers
         /// </summary>
         /// <param name="skip">Number of courses to skip</param>
         /// <param name="take">Number of courses to return (max 50)</param>
+        /// <param name="search">Optional course title filter</param>
         /// <response code="200">A page of courses</response>
         [HttpGet("GetCourses")]
         [ProducesResponseType(typeof(CoursesPageViewModel), StatusCodes.Status200OK)]
-        public ActionResult GetCourses([FromQuery] int skip = 0, [FromQuery] int take = 5)
+        public ActionResult GetCourses([FromQuery] int skip = 0, [FromQuery] int take = 5, [FromQuery] string? search = null)
         {
             try
             {
@@ -193,7 +194,7 @@ namespace LL.API.Controllers
                 if (take > 50)
                     take = 50;
 
-                return Ok(courseRepository.GetCoursesByUserId(UserId, skip, take));
+                return Ok(courseRepository.GetCoursesByUserId(UserId, skip, take, search));
             }
             catch (Exception ex)
             {

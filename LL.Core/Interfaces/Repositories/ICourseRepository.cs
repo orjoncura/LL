@@ -9,7 +9,7 @@ public interface ICourseRepository
     bool MarkCourseAsCompleted(int courseId);
     bool DeleteCourseWord(string moduleId, string wordId, int userId);
     bool DeleteCourseById(string id, int userId);
-    CoursesPageViewModel GetCoursesByUserId(int userId, int skip, int take);
+    CoursesPageViewModel GetCoursesByUserId(int userId, int skip, int take, string? search = null);
     CourseViewModel? GetById(string encryptedId);
     CourseViewModel? GetByIdForUser(string encryptedId, int userId);
 }

@@ -127,10 +127,12 @@
     "easy": "简单",
     "answer": "答案",
     "flip": "翻转卡片",
+    "playAudio": "播放音频",
     "noTranslation": "暂无翻译",
     "emptyText": "文本不能为空。",
     "creating": "精彩内容即将到来……针对 {title} 的全新课程正在路上！",
-    "createFailed": "课程创建失败"
+    "createFailed": "课程创建失败",
+    "search": "搜索课程"
   },
   "install": {
     "install": "安装 App 并开启通知",

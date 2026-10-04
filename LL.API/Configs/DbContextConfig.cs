@@ -12,6 +12,7 @@ namespace LL.API.Configs
 
             if (connectionString == null) throw new Exception("Connection String is null");
 
+            NpgsqlConfig.EnableLegacyTimestampBehavior();
             services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
             return services;

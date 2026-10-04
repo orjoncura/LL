@@ -127,10 +127,12 @@
     "easy": "E lehtë",
     "answer": "Përgjigjja",
     "flip": "Kthe kartën",
+    "playAudio": "Luaj audion",
     "noTranslation": "Nuk ka përkthim",
     "emptyText": "Teksti nuk mund të jetë bosh.",
     "creating": "Po krijohet një kurs i ri për {title}.",
-    "createFailed": "Krijimi i kursit dështoi"
+    "createFailed": "Krijimi i kursit dështoi",
+    "search": "Kërko kurse"
   },
   "install": {
     "install": "Instalo aplikacionin dhe aktivizo njoftimet",

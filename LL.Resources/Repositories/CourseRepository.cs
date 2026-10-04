@@ -103,7 +103,7 @@ public class CourseRepository(AppDbContext db, IEncryptionService encryptionServ
         
         return false;
     }
-    public CoursesPageViewModel GetCoursesByUserId(int userId, int skip, int take)
+    public CoursesPageViewModel GetCoursesByUserId(int userId, int skip, int take, string? search = null)
     {
          if (skip < 0)
              skip = 0;
@@ -123,6 +123,12 @@ public class CourseRepository(AppDbContext db, IEncryptionService encryptionServ
                         && c.IsActive
                         && c.LanguageFromId == languageFromId
                         && c.LanguageToId == languageToId);
+
+         if (!string.IsNullOrWhiteSpace(search))
+         {
+             var term = search.Trim().ToLower();
+             query = query.Where(c => c.Title.ToLower().Contains(term));
+         }
 
          var totalCount = query.Count();
          var courses = query
