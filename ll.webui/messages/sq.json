@@ -30,7 +30,9 @@
     "create": "Krijo llogari të re",
     "invalidEmail": "Formati i emailit nuk është i vlefshëm.",
     "invalidPassword": "Formati i fjalëkalimit nuk është i vlefshëm.",
-    "mismatch": "Përdoruesi ose fjalëkalimi nuk përputhet me të dhënat tona. Kontrollo dhe provo përsëri."
+    "mismatch": "Përdoruesi ose fjalëkalimi nuk përputhet me të dhënat tona. Kontrollo dhe provo përsëri.",
+    "showPassword": "Shfaq fjalëkalimin",
+    "hidePassword": "Fshih fjalëkalimin"
   },
   "register": {
     "title": "Krijo përdorues",

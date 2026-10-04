@@ -80,25 +80,23 @@ export default function CreateCourse() {
     if(hasFetchedData == false){
       hasFetchedData = true;
 
-      GetCourses()
-      .then((courseViewModels: CourseViewModel[]) => {
-
-        if(courseViewModels == null || courseViewModels == undefined)
+      GetCourses(0, 4)
+      .then((page) => {
+        if(page == null || page == undefined)
           return;
 
-        // API returns newest-first; take the most recent 4.
-        setCourses(courseViewModels.slice(0, 4));
+        setCourses(page.courses);
       });
     }
   }, []);
 
   const refreshRecentCourses = () => {
-    GetCourses()
-      .then((courseViewModels: CourseViewModel[]) => {
-        if(courseViewModels == null || courseViewModels == undefined)
+    GetCourses(0, 4)
+      .then((page) => {
+        if(page == null || page == undefined)
           return;
 
-        setCourses(courseViewModels.slice(0, 4));
+        setCourses(page.courses);
       });
   };
 

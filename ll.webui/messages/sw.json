@@ -30,7 +30,9 @@
     "create": "Tengeneza akaunti mpya",
     "invalidEmail": "Anwani ya barua pepe si sahihi.",
     "invalidPassword": "Muundo wa nywila si sahihi.",
-    "mismatch": "Inaonekana jina la mtumiaji au nywila uliyoweka hailingani na rekodi zetu. Tafadhali kagua tena na ujaribu tena."
+    "mismatch": "Inaonekana jina la mtumiaji au nywila uliyoweka hailingani na rekodi zetu. Tafadhali kagua tena na ujaribu tena.",
+    "showPassword": "Onyesha nywila",
+    "hidePassword": "Ficha nywila"
   },
   "register": {
     "title": "Tengeneza Mtumiaji Mpya",

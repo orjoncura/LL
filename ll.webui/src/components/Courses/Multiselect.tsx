@@ -20,54 +20,55 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
     const t = useTranslations();
 
     useEffect(() => {
+      const matchable = words.filter(w =>
+        w.name?.trim() && (w.translation?.trim() ?? '').length > 0
+      );
 
-      if(words.length == 0)
+      if (matchable.length === 0) {
+        setPairs([]);
         return;
+      }
 
       const frequency = new Map<string, number>();
-      for (const word of words.map(kw => kw.translation || ""))
-        frequency.set(word, (frequency.get(word) || 0) + 1);
+      for (const translation of matchable.map(kw => kw.translation!.trim()))
+        frequency.set(translation, (frequency.get(translation) || 0) + 1);
 
-      const maxCount: number = (frequency.size > 0 ? Math.max(...Array.from(frequency.values())) : 1);
-      const batchSize: number = Math.round(words.length / maxCount) > 10 ? 10 : Math.round(words.length / maxCount);
-      const keyWordsPairs: { column1: string[]; column2: string[] }[] = []
-
-      let allAddedItems = new Set<string>();
+      const maxCount = Math.max(...Array.from(frequency.values()));
+      const batchSize = Math.min(10, Math.max(1, Math.round(matchable.length / maxCount)));
+      const keyWordsPairs: { column1: string[]; column2: string[] }[] = [];
+      const usedNames = new Set<string>();
 
       for (let i = 0; i < maxCount; i++) {
           const list: WordViewModel[] = [];
-          
+          const usedTranslationsThisRound = new Set<string>();
+
           for (let j = 0; j < batchSize; j++) {
-              // Find the firstNewItem that meets the conditions
-              const firstNewItem = words.find(k => 
-                  !keyWordsPairs.some(lp => lp.column1.includes(k.name)) && 
-                  !allAddedItems.has(k.translation || "")
-              );
-      
-              if (firstNewItem) {
-                  list.push(firstNewItem);
-                  allAddedItems.add(firstNewItem.translation || ""); // Track added translations
-              } else {
-                  break; // If no new item is found, stop the inner loop to avoid empty additions
-              }
-          }
-      
-          if (list.length > 0) { // Only add to keyWordsPairs if list has items
-              keyWordsPairs.push({
-                  column1: list.map(w => w.name),
-                  column2: shuffle(list.map(w => w.translation || ""))
+              const firstNewItem = matchable.find(k => {
+                  const translation = k.translation!.trim();
+                  return !usedNames.has(k.name) && !usedTranslationsThisRound.has(translation);
               });
-          } else {
-              // Handle the case where no new items were found in this outer loop iteration
-              break;
+
+              if (!firstNewItem)
+                  break;
+
+              list.push(firstNewItem);
+              usedNames.add(firstNewItem.name);
+              usedTranslationsThisRound.add(firstNewItem.translation!.trim());
           }
+
+          if (list.length === 0)
+              break;
+
+          keyWordsPairs.push({
+              column1: list.map(w => w.name),
+              column2: shuffle(list.map(w => w.translation!.trim()))
+          });
       }
 
-    setPairs(keyWordsPairs);
+      setPairs(keyWordsPairs);
+    }, [words]);
 
-    }, []);
-
-    function shuffle<T>(array: string[]): string[] {
+    function shuffle(array: string[]): string[] {
   
       const shuffled = [...array];
 
@@ -94,7 +95,7 @@ export const Multiselect = ({ words, onDone }: MultiselectProps)  => {
         } else if (column === 2 && activeWord) {
 
         const selected: WordViewModel = words.filter(w => w.name == activeWord)[0];
-        const correct: boolean = selected.translation === word;
+        const correct: boolean = selected.translation?.trim() === word;
     
         if (correct) {
             setSelectedPairs((prev) => ({ ...prev, [activeWord]: word }));

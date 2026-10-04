@@ -175,16 +175,25 @@ namespace LL.API.Controllers
         }
         
         /// <summary>
-        /// Get a list of courses by the userId found in the claims of the user.
+        /// Get a paged list of courses by the userId found in the claims of the user.
         /// </summary>
-        /// <response code="200">The list of courses</response>
+        /// <param name="skip">Number of courses to skip</param>
+        /// <param name="take">Number of courses to return (max 50)</param>
+        /// <response code="200">A page of courses</response>
         [HttpGet("GetCourses")]
-        [ProducesResponseType(typeof(List<CourseViewModel>), StatusCodes.Status200OK)]
-        public ActionResult GetCourses()
+        [ProducesResponseType(typeof(CoursesPageViewModel), StatusCodes.Status200OK)]
+        public ActionResult GetCourses([FromQuery] int skip = 0, [FromQuery] int take = 5)
         {
             try
-            {       
-                return Ok(courseRepository.GetCoursesByUserId(UserId));
+            {
+                if (skip < 0)
+                    skip = 0;
+                if (take < 1)
+                    take = 1;
+                if (take > 50)
+                    take = 50;
+
+                return Ok(courseRepository.GetCoursesByUserId(UserId, skip, take));
             }
             catch (Exception ex)
             {

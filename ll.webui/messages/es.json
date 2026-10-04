@@ -30,7 +30,9 @@
     "create": "Crear una cuenta",
     "invalidEmail": "El formato del correo no es válido.",
     "invalidPassword": "El formato de la contraseña no es válido.",
-    "mismatch": "El usuario o la contraseña no coinciden con nuestros registros. Revísalos e inténtalo de nuevo."
+    "mismatch": "El usuario o la contraseña no coinciden con nuestros registros. Revísalos e inténtalo de nuevo.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña"
   },
   "register": {
     "title": "Crear usuario",

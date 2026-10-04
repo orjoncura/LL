@@ -1049,3 +1049,14 @@ export function localeFromKnownLanguage(knownLanguageId: number): AppLocale {
 export function setLocaleCookie(locale: AppLocale) {
   document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000`;
 }
+
+/** Syncs NEXT_LOCALE from the user's known language. Returns true if the cookie changed. */
+export function applyKnownLocaleIfNeeded(knownLanguageId: number): boolean {
+  const nextLocale = localeFromKnownLanguage(knownLanguageId);
+  const cookieValue = document.cookie.split('; ').find(item => item.startsWith('NEXT_LOCALE='))?.split('=')[1];
+  if (normalizeLocale(cookieValue) === nextLocale)
+    return false;
+
+  setLocaleCookie(nextLocale);
+  return true;
+}

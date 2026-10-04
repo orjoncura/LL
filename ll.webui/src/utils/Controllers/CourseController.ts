@@ -4,7 +4,8 @@ import
 {
    WordViewModel, 
    CourseRequestModel, 
-   CourseViewModel, 
+   CourseViewModel,
+   CoursesPageViewModel,
    ExerciseViewModel,
    SentenceGroupsResponse,
    CreatedModuleViewModel,
@@ -46,11 +47,13 @@ export async function CreateModules(request: CreateModulesRequest): Promise<Crea
     return response;
 }
 
-export async function GetCourses(): Promise<CourseViewModel[]> {
-  const response = await GET<CourseViewModel[]>('/Course/GetCourses');
+export async function GetCourses(skip = 0, take = 5): Promise<CoursesPageViewModel> {
+  const response = await GET<CoursesPageViewModel>(
+    `/Course/GetCourses?skip=${encodeURIComponent(String(skip))}&take=${encodeURIComponent(String(take))}`
+  );
 
-  if (!response || response.length === 0) {
-    return [];
+  if (!response || !Array.isArray(response.courses)) {
+    return { courses: [], totalCount: 0, hasMore: false };
   }
 
   return response;

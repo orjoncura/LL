@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { SwipeCard } from "./SwipeCard";
 import { ThumbsDown, Minus, ThumbsUp, ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { WordViewModel } from "@/utils/Models/models";
+import { StreamAudio } from "@/utils/Controllers/CourseController";
 import "./Flashcards.css";
 
 interface FlashcardViewerProps {
@@ -17,6 +18,13 @@ export function FlashcardViewer({ words }: FlashcardViewerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [ratings, setRatings] = useState<Record<string, "easy" | "medium" | "hard">>({});
+
+  const currentWordId = words[currentIndex]?.id;
+
+  useEffect(() => {
+    if (!currentWordId) return;
+    void StreamAudio(currentWordId);
+  }, [currentWordId]);
 
   const handleSwipe = (swipeDirection: "left" | "right") => {
     if (swipeDirection === "right" && currentIndex < words.length - 1) {

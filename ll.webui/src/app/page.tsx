@@ -6,16 +6,16 @@ import { StoreToken } from '@/utils/Security/AuthManager'
 import { getEnv } from '@/utils/Models/EnvironmentVariables';
 import { IsValidEmail, IsValidPassword } from "@/utils/Security/Validators";
 import { TokenViewModel } from '@/utils/Models/models';
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl';
+import { applyKnownLocaleIfNeeded } from '@/i18n/locale';
 import './LoginPage.css';
 import Link from 'next/link';
+import { Eye, EyeOff } from 'lucide-react';
 
 import FeedbackView from '../components/Feedback/FeedbackView';
 import SpinnerOverlay from '../components/Spinner/SpinnerOverlay';
 
 export default function Login() {
-    const router = useRouter()
     const t = useTranslations();
     const [loading, setLoading] = useState(false);
     const feedbackViewRef = useRef<any>(null); 
@@ -23,6 +23,7 @@ export default function Login() {
     const [fbBody, setfbhBody] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [onFeedBackViewClick, setOnFeedBackViewClick] = useState<(() => void) | undefined>(undefined);
 
     useEffect(() => { console.log("Version:" + getEnv().Version)}, []);
@@ -64,12 +65,17 @@ export default function Login() {
                     GetLanguagePairs()
                         .then(pairs => {
                             const active = Array.isArray(pairs) ? pairs.find(pair => pair.isActive) : undefined;
-                            router.push(active ? '/Course/Create' : '/Profile/Languages', { scroll: false });
+                            if (!active) {
+                                window.location.assign('/Profile/Languages');
+                                return;
+                            }
+
+                            applyKnownLocaleIfNeeded(active.languageToId);
+                            window.location.assign('/Course/Create');
                         })
                         .catch(() => {
-                            router.push('/Profile/Languages', { scroll: false });
-                        })
-                        .finally(() => setLoading(false));
+                            window.location.assign('/Profile/Languages');
+                        });
                     return;
 
                 } else {
@@ -119,15 +125,26 @@ export default function Login() {
               <label htmlFor="password" className="form-label">
                 {t('login.password')}
               </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="form-input"
-                placeholder={t('login.passwordPlaceholder')}
-                required
-              />
+              <div className="password-input-wrapper">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="form-input password-input"
+                  placeholder={t('login.passwordPlaceholder')}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
             </div>
 
             <div className="forgot-password-wrapper">

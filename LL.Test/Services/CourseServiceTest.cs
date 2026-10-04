@@ -121,7 +121,7 @@ public class CourseServiceTest
 
         Assert.NotEmpty(exercises);
         Assert.NotEmpty(flashcards);
-        var createdCourse = _courseRepository.GetCoursesByUserId(1).First(c => c.Title == courseRequest.Title);
+        var createdCourse = _courseRepository.GetCoursesByUserId(1, 0, 50).Courses.First(c => c.Title == courseRequest.Title);
         var modules = _moduleRepository.GetByCourseId(createdCourse.Id);
         Assert.Contains(modules, m => m.TypeId == (int)ModuleTypeEnum.Flashcards);
         Assert.Contains(modules, m => m.TypeId == (int)ModuleTypeEnum.Exercises);
@@ -200,7 +200,7 @@ public class CourseServiceTest
         var courseId = await _courseService.CreateCourse(courseRequest, 1);
         Assert.False(string.IsNullOrWhiteSpace(courseId));
 
-        var coursesDuringCreate = _courseRepository.GetCoursesByUserId(1);
+        var coursesDuringCreate = _courseRepository.GetCoursesByUserId(1, 0, 50).Courses;
         var created = coursesDuringCreate.First(c => c.Title == title);
         Assert.True(created.HasModules || created.Status is "Ready" or "InProgress" or "Failed");
         Assert.False(created.IsCompleted);

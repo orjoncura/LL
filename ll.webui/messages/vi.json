@@ -30,7 +30,9 @@
     "create": "Tạo tài khoản mới",
     "invalidEmail": "Định dạng email không hợp lệ.",
     "invalidPassword": "Định dạng mật khẩu không hợp lệ.",
-    "mismatch": "Tên đăng nhập hoặc mật khẩu không khớp với dữ liệu của chúng tôi. Vui lòng kiểm tra kỹ và thử lại."
+    "mismatch": "Tên đăng nhập hoặc mật khẩu không khớp với dữ liệu của chúng tôi. Vui lòng kiểm tra kỹ và thử lại.",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu"
   },
   "register": {
     "title": "Tạo người dùng mới",

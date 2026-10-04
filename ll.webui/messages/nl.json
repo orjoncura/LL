@@ -30,7 +30,9 @@
     "create": "Nieuw account aanmaken",
     "invalidEmail": "Ongeldig e-mailadres.",
     "invalidPassword": "Ongeldig wachtwoordformaat.",
-    "mismatch": "Het lijkt erop dat de gebruikersnaam of het wachtwoord niet overeenkomt met onze gegevens. Controleer het nogmaals en probeer het opnieuw."
+    "mismatch": "Het lijkt erop dat de gebruikersnaam of het wachtwoord niet overeenkomt met onze gegevens. Controleer het nogmaals en probeer het opnieuw.",
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen"
   },
   "register": {
     "title": "Nieuwe gebruiker aanmaken",

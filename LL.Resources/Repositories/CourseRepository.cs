@@ -103,8 +103,13 @@ public class CourseRepository(AppDbContext db, IEncryptionService encryptionServ
         
         return false;
     }
-    public List<CourseViewModel> GetCoursesByUserId(int userId)
+    public CoursesPageViewModel GetCoursesByUserId(int userId, int skip, int take)
     {
+         if (skip < 0)
+             skip = 0;
+         if (take < 1)
+             take = 1;
+
          var pair = db.UserLanguages.FirstOrDefault(p => p.UserId == userId && p.IsActive);
          var languageFromId = pair is { LanguageFromId: > 0 }
              ? pair.LanguageFromId
@@ -113,12 +118,17 @@ public class CourseRepository(AppDbContext db, IEncryptionService encryptionServ
              ? pair.LanguageToId
              : (int)LanguageEnum.English;
 
-         var courses = db.Courses
+         var query = db.Courses
             .Where(c => c.CreatedById == userId
                         && c.IsActive
                         && c.LanguageFromId == languageFromId
-                        && c.LanguageToId == languageToId)
+                        && c.LanguageToId == languageToId);
+
+         var totalCount = query.Count();
+         var courses = query
             .OrderByDescending(c => c.CreatedDate)
+            .Skip(skip)
+            .Take(take)
             .ToList();
 
          var courseIds = courses.Select(c => c.Id).ToList();
@@ -131,7 +141,12 @@ public class CourseRepository(AppDbContext db, IEncryptionService encryptionServ
 
          var failureCutoff = DateTime.UtcNow.AddHours(-10);
 
-         return courses.Select(c => WithStatus(c, coursesWithModules.Contains(c.Id), failureCutoff)).ToList();
+         return new CoursesPageViewModel
+         {
+             Courses = courses.Select(c => WithStatus(c, coursesWithModules.Contains(c.Id), failureCutoff)).ToList(),
+             TotalCount = totalCount,
+             HasMore = skip + courses.Count < totalCount
+         };
     }
 
     public CourseViewModel? GetByIdForUser(string encryptedId, int userId)

@@ -112,7 +112,7 @@ public class CourseRepositoryTest
             userId);
         _moduleRepository.Insert(withModulesId, "Flashcards", (int)ModuleTypeEnum.Flashcards, 1, true, userId);
 
-        var courses = _courseRepository.GetCoursesByUserId(userId);
+        var courses = _courseRepository.GetCoursesByUserId(userId, 0, 50).Courses;
         var withoutModules = courses.First(c => c.Title == "No modules" || _encryptionService.Decrypt(c.Id) == withoutModulesId);
         var withModules = courses.First(c => _encryptionService.Decrypt(c.Id) == withModulesId);
 
@@ -161,10 +161,40 @@ public class CourseRepositoryTest
             (int)LanguageEnum.English,
             userId);
 
-        var courses = _courseRepository.GetCoursesByUserId(userId);
+        var courses = _courseRepository.GetCoursesByUserId(userId, 0, 50).Courses;
         var courseIds = courses.Select(c => _encryptionService.Decrypt(c.Id)).ToList();
 
         Assert.Contains(matchingId, courseIds);
         Assert.DoesNotContain(otherId, courseIds);
+    }
+
+    [Fact]
+    public void GetCoursesByUserId_ShouldPageResults()
+    {
+        var userId = 1;
+        _courseRepository.Insert(
+            "Page first",
+            $"page-first-{Guid.NewGuid():N}",
+            (int)LanguageEnum.Spanish,
+            (int)LanguageEnum.English,
+            userId);
+        _courseRepository.Insert(
+            "Page second",
+            $"page-second-{Guid.NewGuid():N}",
+            (int)LanguageEnum.Spanish,
+            (int)LanguageEnum.English,
+            userId);
+
+        var firstPage = _courseRepository.GetCoursesByUserId(userId, 0, 1);
+        var twoItems = _courseRepository.GetCoursesByUserId(userId, 0, 2);
+        var secondPage = _courseRepository.GetCoursesByUserId(userId, 1, 1);
+
+        Assert.True(firstPage.TotalCount >= 2);
+        Assert.Single(firstPage.Courses);
+        Assert.True(firstPage.HasMore);
+        Assert.Equal(2, twoItems.Courses.Count);
+        Assert.Equal(firstPage.Courses[0].Id, twoItems.Courses[0].Id);
+        Assert.Single(secondPage.Courses);
+        Assert.Equal(twoItems.Courses[1].Id, secondPage.Courses[0].Id);
     }
 }

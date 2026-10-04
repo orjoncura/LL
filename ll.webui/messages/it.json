@@ -30,7 +30,9 @@
     "create": "Crea un nuovo account",
     "invalidEmail": "Formato dell'email non valido.",
     "invalidPassword": "Formato della password non valido.",
-    "mismatch": "Sembra che lo username o la password inseriti non corrispondano ai nostri record. Per favore, ricontrolla e riprova."
+    "mismatch": "Sembra che lo username o la password inseriti non corrispondano ai nostri record. Per favore, ricontrolla e riprova.",
+    "showPassword": "Mostra password",
+    "hidePassword": "Nascondi password"
   },
   "register": {
     "title": "Crea Nuovo Utente",

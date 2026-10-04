@@ -30,7 +30,9 @@
     "create": "Cipta akaun baharu",
     "invalidEmail": "Format alamat emel tidak sah.",
     "invalidPassword": "Format kata laluan tidak sah.",
-    "mismatch": "Nama pengguna atau kata laluan yang anda masukkan tidak sepadan dengan rekod kami. Sila semak semula dan cuba lagi."
+    "mismatch": "Nama pengguna atau kata laluan yang anda masukkan tidak sepadan dengan rekod kami. Sila semak semula dan cuba lagi.",
+    "showPassword": "Tunjukkan kata laluan",
+    "hidePassword": "Sembunyikan kata laluan"
   },
   "register": {
     "title": "Cipta Pengguna Baharu",

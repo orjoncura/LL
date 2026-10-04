@@ -30,7 +30,9 @@
     "create": "Create new account",
     "invalidEmail": "Invalid email address format.",
     "invalidPassword": "Invalid password format.",
-    "mismatch": "It looks like the username or password you entered doesn't match our records. Please double - check and try again."
+    "mismatch": "It looks like the username or password you entered doesn't match our records. Please double - check and try again.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "register": {
     "title": "Create New User",

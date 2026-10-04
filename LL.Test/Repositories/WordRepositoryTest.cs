@@ -91,6 +91,21 @@ public class WordRepositoryTest
     }
 
     [Fact]
+    public void ApplyTargetTranslations_ShouldKeepGlossWhenNoTargetWordExists()
+    {
+        var spanish = $"que-{Guid.NewGuid():N}";
+        var gloss = "that / which";
+        var source = _wordRepository.Insert(spanish, (int)LanguageEnum.Spanish, 1, (int)ImportanceRatingEnum.High);
+        _wordLinkRepository.Insert(source.Id, gloss, (int)LanguageEnum.Spanish, (int)LanguageEnum.English, 1);
+
+        var words = _wordRepository.GetRangeByText(new List<string> { spanish }, (int)LanguageEnum.Spanish, 1);
+        _wordRepository.ApplyTargetTranslations(words, (int)LanguageEnum.Spanish, (int)LanguageEnum.English);
+
+        var match = Assert.Single(words, w => w.Name == spanish);
+        Assert.Equal(gloss, match.Translation);
+    }
+
+    [Fact]
     public void GetKeyWords_ShouldReturnHighOrMediumImportanceWords()
     {
         var name = $"keyword-{Guid.NewGuid():N}";

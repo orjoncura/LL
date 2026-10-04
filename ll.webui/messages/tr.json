@@ -30,7 +30,9 @@
     "create": "Yeni hesap oluştur",
     "invalidEmail": "Geçersiz e-posta adresi formatı.",
     "invalidPassword": "Geçersiz şifre formatı.",
-    "mismatch": "Girdiğiniz kullanıcı adı veya şifre kayıtlarımızla eşleşmiyor gibi görünüyor. Lütfen tekrar kontrol edip yeniden deneyin."
+    "mismatch": "Girdiğiniz kullanıcı adı veya şifre kayıtlarımızla eşleşmiyor gibi görünüyor. Lütfen tekrar kontrol edip yeniden deneyin.",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle"
   },
   "register": {
     "title": "Yeni Kullanıcı Oluştur",

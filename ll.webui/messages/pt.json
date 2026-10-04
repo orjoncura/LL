@@ -30,7 +30,9 @@
     "create": "Criar nova conta",
     "invalidEmail": "Formato de e-mail inválido.",
     "invalidPassword": "Formato de senha inválido.",
-    "mismatch": "Parece que o usuário ou a senha inseridos não coincidem com nossos registros. Por favor, verifique e tente novamente."
+    "mismatch": "Parece que o usuário ou a senha inseridos não coincidem com nossos registros. Por favor, verifique e tente novamente.",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha"
   },
   "register": {
     "title": "Criar Novo Usuário",

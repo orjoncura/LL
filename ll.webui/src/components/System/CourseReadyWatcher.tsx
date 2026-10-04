@@ -97,7 +97,8 @@ export default function CourseReadyWatcher() {
     const tick = async () => {
       let courses: CourseViewModel[] = [];
       try {
-        courses = await GetCourses();
+        const page = await GetCourses(0, 50);
+        courses = page.courses;
       } catch {
         return;
       }

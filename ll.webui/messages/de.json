@@ -30,7 +30,9 @@
     "create": "Neues Konto erstellen",
     "invalidEmail": "Ungültiges E-Mail-Format.",
     "invalidPassword": "Ungültiges Passwort-Format.",
-    "mismatch": "Der Benutzername oder das Passwort scheint nicht zu unseren Datensätzen zu passen. Bitte überprüfen Sie die Eingabe und versuchen Sie es erneut."
+    "mismatch": "Der Benutzername oder das Passwort scheint nicht zu unseren Datensätzen zu passen. Bitte überprüfen Sie die Eingabe und versuchen Sie es erneut.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen"
   },
   "register": {
     "title": "Neuen Benutzer erstellen",

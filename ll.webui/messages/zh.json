@@ -30,7 +30,9 @@
     "create": "创建新账号",
     "invalidEmail": "电子邮箱格式无效。",
     "invalidPassword": "密码格式无效。",
-    "mismatch": "您输入的用户名或密码与我们的记录不符。请仔细检查后重试。"
+    "mismatch": "您输入的用户名或密码与我们的记录不符。请仔细检查后重试。",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码"
   },
   "register": {
     "title": "创建新用户",

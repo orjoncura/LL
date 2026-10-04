@@ -61,10 +61,10 @@ public class WordRepository(AppDbContext db,
         foreach (var word in words)
         {
             var key = word.Name.Trim().ToLowerInvariant();
+            // Prefer a real target-language lemma when one exists; otherwise keep the stored gloss
+            // so match/flashcard UIs still have something to show.
             if (bySourceGloss.TryGetValue(key, out var targetWord))
                 word.Translation = targetWord;
-            else if (TranslationMatchesDefinition(word))
-                word.Translation = string.Empty;
         }
     }
 
@@ -92,16 +92,6 @@ public class WordRepository(AppDbContext db,
         }
 
         return bySourceGloss;
-    }
-
-    private static bool TranslationMatchesDefinition(WordViewModel word)
-    {
-        if (string.IsNullOrWhiteSpace(word.Translation) || word.Meanings == null)
-            return false;
-
-        return word.Meanings.Any(meaning =>
-            meaning.Definitions.Any(definition =>
-                string.Equals(definition, word.Translation, StringComparison.OrdinalIgnoreCase)));
     }
 
     public List<WordViewModel> GetKeyWords(int languageId)

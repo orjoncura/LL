@@ -7,7 +7,7 @@ import ServiceWorkerRegistration from './System/ServiceWorkerRegistration';
 import CourseReadyWatcher from './System/CourseReadyWatcher';
 import { SyncOfflineQueue } from '@/utils/Security/httpClient';
 import { GetLanguagePairs } from '@/utils/Controllers/SecurityController';
-import { localeFromKnownLanguage, normalizeLocale, setLocaleCookie } from '@/i18n/locale';
+import { applyKnownLocaleIfNeeded } from '@/i18n/locale';
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -60,10 +60,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
         setHasActiveLanguage(true);
 
         // languageToId is the language the user knows (UI locale).
-        const locale = localeFromKnownLanguage(active.languageToId);
-        const current = normalizeLocale(document.cookie.split('; ').find(item => item.startsWith('NEXT_LOCALE='))?.split('=')[1]);
-        if (current !== locale) {
-          setLocaleCookie(locale);
+        if (applyKnownLocaleIfNeeded(active.languageToId)) {
           window.location.reload();
           return;
         }

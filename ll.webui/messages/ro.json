@@ -30,7 +30,9 @@
     "create": "Creează un cont nou",
     "invalidEmail": "Formatul adresei de e-mail este invalid.",
     "invalidPassword": "Formatul parolei este invalid.",
-    "mismatch": "Se pare că numele de utilizator sau parola introdusă nu corespund înregistrărilor noastre. Te rugăm să verifici și să încerci din nou."
+    "mismatch": "Se pare că numele de utilizator sau parola introdusă nu corespund înregistrărilor noastre. Te rugăm să verifici și să încerci din nou.",
+    "showPassword": "Arată parola",
+    "hidePassword": "Ascunde parola"
   },
   "register": {
     "title": "Creează un utilizator nou",

@@ -30,7 +30,9 @@
     "create": "Skapa nytt konto",
     "invalidEmail": "Ogiltigt e-postformat.",
     "invalidPassword": "Ogiltigt lösenordsformat.",
-    "mismatch": "Det verkar som att användarnamnet eller lösenordet inte stämmer överens med våra uppgifter. Kontrollera och försök igen."
+    "mismatch": "Det verkar som att användarnamnet eller lösenordet inte stämmer överens med våra uppgifter. Kontrollera och försök igen.",
+    "showPassword": "Visa lösenord",
+    "hidePassword": "Dölj lösenord"
   },
   "register": {
     "title": "Skapa ny användare",

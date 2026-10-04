@@ -30,7 +30,9 @@
     "create": "Buat akun baru",
     "invalidEmail": "Format alamat email tidak valid.",
     "invalidPassword": "Format kata sandi tidak valid.",
-    "mismatch": "Sepertinya nama pengguna atau kata sandi yang Anda masukkan tidak sesuai. Silakan periksa kembali dan coba lagi."
+    "mismatch": "Sepertinya nama pengguna atau kata sandi yang Anda masukkan tidak sesuai. Silakan periksa kembali dan coba lagi.",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi"
   },
   "register": {
     "title": "Buat Pengguna Baru",

@@ -30,7 +30,9 @@
     "create": "Créer un nouveau compte",
     "invalidEmail": "Format d'adresse e-mail invalide.",
     "invalidPassword": "Format de mot de passe invalide.",
-    "mismatch": "Il semble que l'identifiant ou le mot de passe saisi ne corresponde pas à nos dossiers. Veuillez vérifier et réessayer."
+    "mismatch": "Il semble que l'identifiant ou le mot de passe saisi ne corresponde pas à nos dossiers. Veuillez vérifier et réessayer.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe"
   },
   "register": {
     "title": "Créer un nouvel utilisateur",

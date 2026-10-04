@@ -88,6 +88,12 @@ export interface CourseViewModel {
   createdDate: DateTimeViewModel;
 }
 
+export interface CoursesPageViewModel {
+  courses: CourseViewModel[];
+  totalCount: number;
+  hasMore: boolean;
+}
+
 export interface WordViewModel {
   id: string;
   name: string;

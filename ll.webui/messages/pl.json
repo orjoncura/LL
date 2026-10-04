@@ -30,7 +30,9 @@
     "create": "Utwórz nowe konto",
     "invalidEmail": "Nieprawidłowy format adresu e-mail.",
     "invalidPassword": "Nieprawidłowy format hasła.",
-    "mismatch": "Wygląda na to, że wpisany login lub hasło nie zgadzają się z naszymi danymi. Sprawdź ponownie i spróbuj jeszcze raz."
+    "mismatch": "Wygląda na to, że wpisany login lub hasło nie zgadzają się z naszymi danymi. Sprawdź ponownie i spróbuj jeszcze raz.",
+    "showPassword": "Pokaż hasło",
+    "hidePassword": "Ukryj hasło"
   },
   "register": {
     "title": "Utwórz nowego użytkownika",
