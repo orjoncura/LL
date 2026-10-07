@@ -10,6 +10,8 @@ public class ConfigureJwtBearerOptions(TokenConfigModel token): IConfigureNamedO
 {
     public void Configure(string? name, JwtBearerOptions options)
     {
+        // Keep claim type names as issued (e.g. "UserId") instead of remapping them.
+        options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,

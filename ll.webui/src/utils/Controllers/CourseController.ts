@@ -1,4 +1,4 @@
-import { GET, POST, CreateAudio } from '@/utils/Security/httpClient'
+import { GET, POST, PUT, PATCH, DELETE, CreateAudio } from '@/utils/Security/httpClient'
 
 import 
 {
@@ -91,7 +91,7 @@ export async function GetCourseById(courseId: string): Promise<CourseViewModel |
 }
 
 export async function DeleteCourseById(courseId: string): Promise<boolean> {
-  return await GET<boolean>('/Course/DeleteCourseById?courseId=' +  courseId);
+  return await DELETE<boolean>('/Course/DeleteCourseById?courseId=' +  courseId);
 }
 
 export async function GetExercisesByModuleId(moduleId: string): Promise<ExerciseViewModel[]> {
@@ -105,7 +105,7 @@ export async function GetExercisesByModuleId(moduleId: string): Promise<Exercise
 }
 
 export async function MarkModuleAsComplete(moduleId: string): Promise<boolean> {
-  return await GET<boolean>('/Course/MarkModuleAsComplete?moduleId=' + moduleId);
+  return await PATCH<boolean>('/Course/MarkModuleAsComplete?moduleId=' + moduleId);
 }
 
 export async function GetCourseWords(moduleId: string): Promise<WordViewModel[]> {
@@ -131,7 +131,7 @@ export async function DeleteCourseWord(moduleId: string, wordId: string): Promis
 
     const data: DeleteCourseWordModel = { "moduleId": moduleId, "wordId": wordId };
 
-    return await POST<boolean>('/Course/DeleteCourseWord', JSON.stringify(data));
+    return await DELETE<boolean>('/Course/DeleteCourseWord', JSON.stringify(data));
 }
 
 export async function GetWordsByDifficulty(languageId: number, difficultyId: number): Promise<WordViewModel[]> {
@@ -152,7 +152,7 @@ export async function SetWordDifficulty(difficultyId: number, wordId: string): P
 
     const data: SetWordDifficultyModel = {"difficultyId": difficultyId, "wordId": wordId};
 
-    return await POST<boolean>('/Course/SetWordDifficulty', JSON.stringify(data));
+    return await PUT<boolean>('/Course/SetWordDifficulty', JSON.stringify(data));
 }
 
 export async function StreamAudio(wordId: string): Promise<void> {

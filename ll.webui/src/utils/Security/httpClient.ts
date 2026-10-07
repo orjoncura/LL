@@ -1,6 +1,6 @@
 import {getEnv} from '@/utils/Models/EnvironmentVariables';
 import {ApiResponse, ApiError} from '@/utils/Models/Types';
-import {GetToken} from '@/utils/Security/AuthManager';
+import {GetToken, RemoveToken} from '@/utils/Security/AuthManager';
 
 const api = getEnv().API_URL || '';
 const offlineQueueKey = 'offline_request_queue_v1';
@@ -9,15 +9,36 @@ const getCachePrefix = 'offline_get_cache_v1:';
 type OfflineQueuedRequest = {
     url: string;
     data: string;
+    method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
     createdAt: number;
 };
 
 export async function POST<T>(url: string, data: string): Promise<any> {
+    return SendWriteRequest<T>('POST', url, data);
+}
+
+export async function PUT<T>(url: string, data: string): Promise<any> {
+    return SendWriteRequest<T>('PUT', url, data);
+}
+
+export async function PATCH<T>(url: string, data: string = ''): Promise<any> {
+    return SendWriteRequest<T>('PATCH', url, data);
+}
+
+export async function DELETE<T>(url: string, data: string = ''): Promise<any> {
+    return SendWriteRequest<T>('DELETE', url, data);
+}
+
+async function SendWriteRequest<T>(
+    method: OfflineQueuedRequest['method'],
+    url: string,
+    data: string
+): Promise<any> {
     try {
         const response = await fetch(api + url, {
-            method: 'POST',
+            method,
             headers: GetHeader(),
-            body: data,
+            body: data || undefined,
         });
 
         return await HandleApiResponse<T>(response);
@@ -25,7 +46,7 @@ export async function POST<T>(url: string, data: string): Promise<any> {
     catch (error) {
         // Queue non-auth writes for later sync when app is offline.
         if (ShouldQueueRequest(url) && IsOfflineError(error as ApiError)) {
-            QueueOfflineRequest(url, data);
+            QueueOfflineRequest(method, url, data);
         }
 
         return HandleApiError(error as ApiError);
@@ -67,7 +88,7 @@ function unlockAudioContext(): AudioContext | null {
         return null;
 
     const AudioContextCtor = window.AudioContext
-        || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
     if (!AudioContextCtor)
         return null;
@@ -112,15 +133,25 @@ export async function CreateAudio(id: string | undefined) {
     }
 }
 
-function GetHeader(){
-    return {'Authorization': `Bearer ${GetToken()}`, 'Content-Type': 'application/json',}
+function GetHeader(): HeadersInit {
+    const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+    };
+
+    const token = GetToken();
+    if (token)
+        headers.Authorization = `Bearer ${token}`;
+
+    return headers;
 }
 
 async function HandleApiResponse<T>(response: ApiResponse){
 
     try {
        if (response.status === 401) {
-            location.replace("/")
+            RemoveToken();
+            location.replace("/");
+            return null;
        } else if (!response.ok){
             console.log(`HTTP error! status: ${response.status}`);
             return null;
@@ -170,10 +201,10 @@ function IsOfflineError(error: ApiError): boolean {
         || error.message.includes('Failed to fetch');
 }
 
-function QueueOfflineRequest(url: string, data: string): void {
+function QueueOfflineRequest(method: OfflineQueuedRequest['method'], url: string, data: string): void {
     try {
         const queue = GetQueuedRequests();
-        queue.push({ url, data, createdAt: Date.now() });
+        queue.push({ url, data, method, createdAt: Date.now() });
         localStorage.setItem(offlineQueueKey, JSON.stringify(queue));
     } catch {
         // Best-effort queueing only.
@@ -184,7 +215,13 @@ function GetQueuedRequests(): OfflineQueuedRequest[] {
     try {
         const queueRaw = localStorage.getItem(offlineQueueKey);
         if (!queueRaw) return [];
-        return JSON.parse(queueRaw) as OfflineQueuedRequest[];
+        const parsed = JSON.parse(queueRaw) as Array<Partial<OfflineQueuedRequest>>;
+        return parsed.map((request) => ({
+            url: request.url ?? '',
+            data: request.data ?? '',
+            method: request.method ?? 'POST',
+            createdAt: request.createdAt ?? Date.now(),
+        }));
     } catch {
         return [];
     }
@@ -203,9 +240,9 @@ export async function SyncOfflineQueue(): Promise<void> {
     for (const request of queue) {
         try {
             const response = await fetch(api + request.url, {
-                method: 'POST',
+                method: request.method,
                 headers: GetHeader(),
-                body: request.data
+                body: request.data || undefined
             });
 
             if (!response.ok)

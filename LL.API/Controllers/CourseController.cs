@@ -260,7 +260,7 @@ namespace LL.API.Controllers
         /// </summary>
         /// <param name="moduleId">Id of the selected module</param>
         /// <response code="200">The list of courses</response>
-        [HttpGet("MarkModuleAsComplete")]
+        [HttpPatch("MarkModuleAsComplete")]
         [ProducesResponseType(typeof(List<ModuleViewModel>), StatusCodes.Status200OK)]
         public ActionResult MarkModuleAsComplete(string moduleId)
         {
@@ -300,7 +300,7 @@ namespace LL.API.Controllers
         /// Delete selected course word by courseId and wordId.
         /// </summary>
         /// <response code="200">Success/fail</response>
-        [HttpPost("DeleteCourseWord")]
+        [HttpDelete("DeleteCourseWord")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult DeleteCourseWord([FromBody] DeleteCourseWordModel model)
         {
@@ -328,7 +328,7 @@ namespace LL.API.Controllers
         /// Delete selected course by id.
         /// </summary>
         /// <response code="200">Success/fail</response>
-        [HttpGet("DeleteCourseById")]
+        [HttpDelete("DeleteCourseById")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult DeleteCourseById([FromQuery] string courseId)
         {
@@ -353,7 +353,7 @@ namespace LL.API.Controllers
         /// It will create a record against the UserId.
         /// </summary>
         /// <response code="200">Success/fail</response>
-        [HttpPost("SetWordDifficulty")]
+        [HttpPut("SetWordDifficulty")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult SetWordDifficulty([FromBody] SetWordDifficultyModel model)
         {

@@ -12,11 +12,12 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace LL.API.Controllers
 {    
+    /// <response code="401">Either your security token is invalid or your permissions do not allow the requested action.</response>
     /// <response code="500">There is a bug in the system somewhere.</response>
     [ApiController]
-    [AllowAnonymous] 
     [Route("[controller]")]
     [Consumes(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public class SecurityController(
         IConfiguration config,
@@ -30,6 +31,7 @@ namespace LL.API.Controllers
         /// </summary>
         /// <param name="loginModel">Contains the email address and The plain password of the user</param>
         /// <response code="200">The new token</response>
+        [AllowAnonymous]
         [HttpPost("Authenticate")]
         [ProducesResponseType(typeof(TokenViewModel), StatusCodes.Status200OK)]
         public ActionResult Authenticate([FromBody] LoginModel loginModel)
@@ -58,6 +60,7 @@ namespace LL.API.Controllers
         /// </summary>
         /// <param name="model">Contains the email of the new user and its confirmation</param>
         /// <response code="200">Success status</response>
+        [AllowAnonymous]
         [HttpPost("RegisterUser")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult RegisterUser([FromBody] NewUserModel model)
@@ -90,6 +93,7 @@ namespace LL.API.Controllers
         /// </summary>
         /// <param name="model"> Contains password and the token that has been generated in CreateUserRequest method</param>
         /// <response code="200">Success status</response>
+        [AllowAnonymous]
         [HttpPost("CompleteUserRegistration")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult CompleteUserRegistration([FromBody] ConfirmationModel model)
@@ -120,6 +124,7 @@ namespace LL.API.Controllers
         /// </summary>
         /// <param name="email">The email of the user</param>
         /// <response code="200">Success status</response>
+        [AllowAnonymous]
         [HttpPost("ResetPassword")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult ResetPassword([FromBody] string email)
@@ -149,6 +154,7 @@ namespace LL.API.Controllers
         /// </summary>
         /// <param name="model">Contains the new password and its confirmation</param>
         /// <response code="200">Success status</response>
+        [AllowAnonymous]
         [HttpPost("CompletePasswordReset")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult CompletePasswordReset([FromBody] ConfirmationModel model)
@@ -194,12 +200,9 @@ namespace LL.API.Controllers
         }
         
         /// <summary>
-        /// Will delete the token of the Authorization header.
-        /// </summary>
-        /// <response code="200">Success message</response>
-        /// <summary>
         /// Returns the standard languages in alphabetical order.
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("GetLanguages")]
         [ProducesResponseType(typeof(List<LanguageOptionViewModel>), StatusCodes.Status200OK)]
         public ActionResult GetLanguages()
@@ -254,7 +257,7 @@ namespace LL.API.Controllers
         /// <summary>
         /// Makes a previously used pair the active pair.
         /// </summary>
-        [HttpPost("ActivateLanguagePair")]
+        [HttpPatch("ActivateLanguagePair")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult ActivateLanguagePair([FromBody] LanguagePairModel model)
         {
@@ -269,6 +272,7 @@ namespace LL.API.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpPost("Logout")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
         public ActionResult Logout()

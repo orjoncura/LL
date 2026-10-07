@@ -1,4 +1,4 @@
-import { POST, GET } from '@/utils/Security/httpClient'
+import { POST, GET, PATCH } from '@/utils/Security/httpClient'
 import { LoginModel, TokenViewModel, ConfirmationModel, NewUserModel, ProfileViewModel, LanguageOptionViewModel, UserLanguageViewModel } from '@/utils/Models/models';
 
 export async function Authenticate(email:string, password:string): Promise<TokenViewModel> {
@@ -47,7 +47,7 @@ export async function AddLanguagePair(languageFromId: number, languageToId: numb
 }
 
 export async function ActivateLanguagePair(userLanguageId: number): Promise<boolean> {
-  return await POST<boolean>('/Security/ActivateLanguagePair', JSON.stringify({ userLanguageId }));
+  return await PATCH<boolean>('/Security/ActivateLanguagePair', JSON.stringify({ userLanguageId }));
 }
 
 export async function LogOut(): Promise<boolean> {
