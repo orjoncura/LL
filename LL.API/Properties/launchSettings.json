@@ -16,7 +16,8 @@
       "launchUrl": "swagger",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "BaseURL":"http://localhost:3000"
+        "BaseURL":"http://localhost:3000",
+        "ConnectionStrings__DefaultConnection": "Host=127.0.0.1;Port=5432;Database=LL_Local;Username=LL_User;Password=d0ZGK9Me1UQ*Liv"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5197"
@@ -27,7 +28,8 @@
       "launchUrl": "swagger",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "BaseURL":"http://192.168.0.42:3000"
+        "BaseURL":"http://192.168.0.42:3000",
+        "ConnectionStrings__DefaultConnection": "Host=127.0.0.1;Port=5432;Database=LL_Local;Username=LL_User;Password=d0ZGK9Me1UQ*Liv"
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://192.168.0.42:5197"

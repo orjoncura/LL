@@ -8,12 +8,15 @@ import { useToast } from '@/components/Toast/Toast';
 import {
   COURSE_GENERATION_STARTED_EVENT,
   COURSE_WATCH_REQUESTED_EVENT,
-  firstExerciseReadyMessage,
   isCourseStillGenerating,
   publishCoursesUpdated,
   readCourseIds,
   writeCourseIds,
 } from '@/utils/Course/courseGeneration';
+import {
+  collectPendingToastMessages,
+  decideAnnounce,
+} from '@/utils/Course/courseReadyAnnounce';
 
 const pollIntervalMs = 4000;
 const generationGraceMs = 20000;
@@ -45,55 +48,19 @@ export default function CourseReadyWatcher() {
     };
 
     const announce = (course: CourseViewModel) => {
-      const announced = readCourseIds('announced');
-      if (announced.has(course.id))
-        return;
+      const permission =
+        typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
+      const result = decideAnnounce(course, document.visibilityState, permission);
 
-      const message = firstExerciseReadyMessage(course.title);
-      const pending = readCourseIds('pending');
-
-      if (document.visibilityState === 'visible') {
-        showToastRef.current(message);
-        announced.add(course.id);
-        pending.delete(course.id);
-        writeCourseIds('announced', announced);
-        writeCourseIds('pending', pending);
-        return;
-      }
-
-      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        void SendLocalNotifications('Your first exercise is ready', message, true);
-        announced.add(course.id);
-        pending.delete(course.id);
-        writeCourseIds('announced', announced);
-        writeCourseIds('pending', pending);
-        return;
-      }
-
-      pending.add(course.id);
-      writeCourseIds('pending', pending);
+      if (result.action === 'toast')
+        showToastRef.current(result.message);
+      else if (result.action === 'notification')
+        void SendLocalNotifications('Your first exercise is ready', result.message, true);
     };
 
     const flushPendingToasts = (courses: CourseViewModel[]) => {
-      if (document.visibilityState !== 'visible')
-        return;
-
-      const pending = readCourseIds('pending');
-      if (pending.size === 0)
-        return;
-
-      const announced = readCourseIds('announced');
-      for (const course of courses) {
-        if (!pending.has(course.id) || announced.has(course.id) || !course.hasModules)
-          continue;
-
-        showToastRef.current(firstExerciseReadyMessage(course.title));
-        announced.add(course.id);
-        pending.delete(course.id);
-      }
-
-      writeCourseIds('announced', announced);
-      writeCourseIds('pending', pending);
+      for (const message of collectPendingToastMessages(courses, document.visibilityState))
+        showToastRef.current(message);
     };
 
     const tick = async () => {

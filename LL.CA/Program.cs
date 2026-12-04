@@ -1,9 +1,11 @@
-﻿using LL.CA.Configs;
+﻿using System.Text.RegularExpressions;
+using LL.CA.Configs;
 using LL.Core.Enums;
 using LL.Core.Factories;
 using LL.Core.Helpers;
 using LL.Core.Interfaces.Extensions;
 using LL.Core.Interfaces.Repositories;
+using LL.Core.Interfaces.Services;
 using LL.Core.Models.Arguments;
 using LL.Resources.Contexts;
 using LL.Resources.Models;
@@ -17,14 +19,21 @@ namespace LL.CA;
 
 public class Program
 {
+    private const string DefaultCourseUrl = "https://www.youtube.com/watch?v=8qJ91leSEzs";
+    private const int DefaultCourseId = 9;
+
     public static async Task Main(string[] args)
     {
         try
         {
             var fillTranslations = args.Any(arg => arg.Equals("translations", StringComparison.OrdinalIgnoreCase));
+            var fillSounds = args.Any(arg => arg.Equals("sounds", StringComparison.OrdinalIgnoreCase));
+            var createCourse = args.Any(arg => arg.Equals("course", StringComparison.OrdinalIgnoreCase));
             var hostArgs = args
                 .Where(arg => !arg.Equals("translations", StringComparison.OrdinalIgnoreCase)
-                              && !arg.Equals("sounds", StringComparison.OrdinalIgnoreCase))
+                              && !arg.Equals("sounds", StringComparison.OrdinalIgnoreCase)
+                              && !arg.Equals("course", StringComparison.OrdinalIgnoreCase)
+                              && !IsCourseCommandValue(arg))
                 .ToArray();
 
             HostApplicationBuilder builder = Host.CreateApplicationBuilder(hostArgs);
@@ -42,15 +51,115 @@ public class Program
             });
 
             using var host = builder.Build();
-            if (fillTranslations)
+            if (createCourse)
+                await CreateCourseFromYoutube(host.Services, args);
+            else if (fillTranslations)
                 await FillMissingTranslations(host.Services);
-            else
+            else if (fillSounds)
                 await FillMissingWordSounds(host.Services);
+            else
+            {
+                Console.WriteLine(
+                    "Usage:\n" +
+                    "  dotnet run --project LL.CA -- course [youtubeUrl] [courseId]\n" +
+                    "  dotnet run --project LL.CA -- translations\n" +
+                    "  dotnet run --project LL.CA -- sounds\n" +
+                    $"Defaults for course: {DefaultCourseUrl} -> course {DefaultCourseId}");
+            }
         }
         catch (Exception e)
         {
             Console.WriteLine(e);
         }
+    }
+
+    private static bool IsCourseCommandValue(string arg)
+    {
+        if (Uri.TryCreate(arg, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            return true;
+
+        return int.TryParse(arg, out _);
+    }
+
+    private static async Task CreateCourseFromYoutube(IServiceProvider services, string[] args)
+    {
+        var videoUrl = args.FirstOrDefault(arg =>
+            Uri.TryCreate(arg, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            ?? DefaultCourseUrl;
+
+        var courseId = args
+            .Where(arg => int.TryParse(arg, out _))
+            .Select(int.Parse)
+            .DefaultIfEmpty(DefaultCourseId)
+            .First();
+
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var courseService = scope.ServiceProvider.GetRequiredService<ICourseService>();
+        var transcriptionService = scope.ServiceProvider.GetRequiredService<ITranscriptionService>();
+        var courseRepository = scope.ServiceProvider.GetRequiredService<ICourseRepository>();
+        var encryptionService = scope.ServiceProvider.GetRequiredService<IEncryptionService>();
+
+        var course = await db.Courses
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == courseId && c.IsActive);
+
+        if (course == null)
+            throw new InvalidOperationException($"Course {courseId} was not found.");
+
+        var userId = course.CreatedById;
+        Console.WriteLine(
+            $"Populating course {courseId} ('{course.Title}') for user {userId} " +
+            $"from {videoUrl} via local Whisper + Ollama.");
+
+        Console.WriteLine("Transcribing...");
+        var htmlText = await transcriptionService.TranscribeFromUrl(videoUrl);
+        var plainText = Regex.Replace(htmlText, "<.*?>", string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(plainText))
+            throw new InvalidOperationException("Transcription returned empty text.");
+
+        if (!courseRepository.UpdateValue(courseId, plainText, userId))
+            throw new InvalidOperationException($"Failed to save transcript onto course {courseId}.");
+
+        Console.WriteLine($"Saved transcript ({plainText.Length} chars). Building modules...");
+
+        var encryptedCourseId = encryptionService.Encrypt(courseId);
+        var groups = courseService.GetSentenceGroups(encryptedCourseId, userId);
+        if (groups == null)
+            throw new InvalidOperationException($"Could not load sentence groups for course {courseId}.");
+
+        Console.WriteLine(
+            $"Sentence groups: {groups.Groups.Count}. " +
+            $"Key words module: {(groups.KeyWords == null ? "skipped" : "created")}.");
+
+        var createdModuleCount = 0;
+        for (var i = 0; i < groups.Groups.Count; i++)
+        {
+            var group = groups.Groups[i];
+            Console.WriteLine(
+                $"Creating modules for part {i + 1}/{groups.Groups.Count} " +
+                $"({group.Words.Count} words, {group.Sentences.Count} sentences)...");
+
+            var created = await courseService.CreateModules(new CreateModulesRequest
+            {
+                CourseId = encryptedCourseId,
+                Words = group.Words,
+                Sentences = group.Sentences,
+                Part = i + 1,
+                IsLast = i == groups.Groups.Count - 1
+            }, userId);
+
+            var count = created?.Count ?? 0;
+            createdModuleCount += count;
+            Console.WriteLine($"Part {i + 1}: created {count} module(s).");
+        }
+
+        var refreshed = await db.Courses.AsNoTracking().FirstAsync(c => c.Id == courseId);
+        Console.WriteLine(
+            $"Done. Modules created this run: {createdModuleCount}. " +
+            $"Course completed: {refreshed.IsCompleted}.");
     }
 
     private static async Task FillMissingTranslations(IServiceProvider services)

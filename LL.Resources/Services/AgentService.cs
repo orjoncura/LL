@@ -47,7 +47,7 @@ public class AgentService(AgentModel agentModel) : IAgentService
 
     public async Task<string> Run(string input)
     {
-        if (!string.IsNullOrWhiteSpace(agentModel.GeminiAPI))
+        if (agentModel.Mode != "localhost" && !string.IsNullOrWhiteSpace(agentModel.GeminiAPI))
             return await RunGeminiApi(input);
 
         return await RunOllama(input, agentModel.LocalModelName);

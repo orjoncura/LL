@@ -28,6 +28,7 @@ namespace LL.CA.Configs
             services.AddScoped<IWordMeaningRepository, WordMeaningRepository>();
             services.AddScoped<IWordDefinitionRepository, WordDefinitionRepository>();
             services.AddScoped<IExerciseRepository, ExerciseRepository>();
+            services.AddScoped<IModuleRepository, ModuleRepository>();
             services.AddScoped<ICourseWordRepository, CourseWordRepository>();
             services.AddScoped<IMessageRepository, MessageRepository>();
             services.AddScoped<INewUserRequestRepository, NewUserRequestRepository>();
@@ -39,6 +40,7 @@ namespace LL.CA.Configs
             services.AddScoped<IAppMonitoringService, AppMonitoringService>();
             services.AddScoped<ITextToSpeechService, TextToSpeechService>();
             services.AddScoped<IEncryptionService, EncryptionService>();
+            services.AddScoped<ITranscriptionService, TranscriptionService>();
 
             //Singletons
             services.AddSingleton(

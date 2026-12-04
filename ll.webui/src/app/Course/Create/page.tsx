@@ -16,6 +16,7 @@ import {
   writeCourseIds,
 } from '@/utils/Course/courseGeneration'
 import { GetCourses, Create, GetSentenceGroups, CreateModules } from '@/utils/Controllers/CourseController'
+import { getYouTubeEmbedUrl } from '@/utils/Course/youtube'
 import { useRouter } from 'next/navigation';
 
 import '@/components/Feedback/FeedbackView.css'; 
@@ -207,23 +208,7 @@ const handleSubmit = async () => {
   }
 };
 
-  const getYouTubeEmbedUrl = (): string => {
-    try {
-      const urlObj = new URL(url);
-
-      if (urlObj.hostname.includes("youtube.com")) {
-        return `https://www.youtube.com/embed/${urlObj.searchParams.get("v")}`;
-      }
-
-      if (urlObj.hostname.includes("youtu.be")) {
-        return `https://www.youtube.com/embed${urlObj.pathname}`;
-      }
-
-      return "";
-    } catch {
-      return "";
-    }
-  };
+  const embedUrl = getYouTubeEmbedUrl(url);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -290,12 +275,12 @@ const handleSubmit = async () => {
             </div>
           </div>
 
-          {getYouTubeEmbedUrl() && (
+          {embedUrl && (
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
               <iframe
                 width="560"
                 height="315"
-                src={getYouTubeEmbedUrl()}
+                src={embedUrl}
                 title="YouTube video preview"
                 style={{ borderRadius: '16px', boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)' }}
                 allowFullScreen

@@ -7,6 +7,7 @@ import { ThumbsDown, Minus, ThumbsUp, ChevronLeft, ChevronRight } from "lucide-r
 import { AnimatePresence } from "framer-motion";
 import { WordViewModel } from "@/utils/Models/models";
 import { StreamAudio } from "@/utils/Controllers/CourseController";
+import { mapImportanceToRating } from "@/utils/Course/flashcardRating";
 import "./Flashcards.css";
 
 const FLIP_HINT_STORAGE_KEY = "flashcards-flip-hint-seen";
@@ -62,13 +63,6 @@ export function FlashcardViewer({ words }: FlashcardViewerProps) {
       setDirection(-1);
       setCurrentIndex((prev) => prev - 1);
     }
-  };
-
-  const mapImportanceToRating = (importanceId: number): "easy" | "medium" | "hard" | undefined => {
-    if (importanceId === 1) return "easy";
-    if (importanceId === 2) return "medium";
-    if (importanceId === 3) return "hard";
-    return undefined;
   };
 
   if (words.length === 0) {

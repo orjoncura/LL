@@ -6,33 +6,10 @@ import SpinnerOverlay from '@/components/Spinner/SpinnerOverlay';
 import FeedbackView from '@/components/Feedback/FeedbackView';
 import { GetExercisesByModuleId, MarkModuleAsComplete } from '@/utils/Controllers/CourseController';
 import { ExerciseViewModel } from '@/utils/Models/models';
+import { buildBank, type WordChip } from '@/utils/Course/exerciseBank';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import './page.css';
-
-type WordChip = { id: number; word: string };
-
-function splitWords(text: string): string[] {
-  return text.match(/[\p{L}\p{M}'’-]+/gu) ?? [];
-}
-
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-function buildBank(exercise: ExerciseViewModel): WordChip[] {
-  const words = [
-    ...splitWords(exercise.translated || ''),
-    ...splitWords(exercise.extra || ''),
-  ];
-
-  return shuffle(words.map((word, id) => ({ id, word })));
-}
 
 export default function ExercisesPage() {
   const t = useTranslations();
